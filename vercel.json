@@ -1,3 +1,0 @@
-{
-  "crons": [{ "path": "/api/cron/relance", "schedule": "0 9 * * *" }]
-}
