@@ -15,7 +15,7 @@ export type NextTest = { slug: string; title: string; priceCents: number; hook: 
 // Short, honest reasons to take each test next — shown instead of a generic
 // "see the catalogue", since the most useful next step differs per test.
 export const NEXT_TEST_HOOKS: Record<string, string> = {
-  orientation: "Quels métiers te correspondent ? Un test d'orientation complet, offert.",
+  orientation: "Quels métiers te correspondent ? Ton profil et tes 5 premiers métiers offerts.",
   disc: "Ton style de communication et de travail, sur la roue des 8 profils.",
   pcm: "Ta base de personnalité, et la phase que tu traverses en ce moment.",
   "animal-totem": "Quel animal es-tu ? Court, fun, parfait à faire à plusieurs.",

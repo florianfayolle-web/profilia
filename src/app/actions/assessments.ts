@@ -225,6 +225,9 @@ export async function submitAssessmentAttempt(
       test_id: test.id,
       answers,
       result: scored.result,
+      // Boussole: full job list is paid, signed in or not (subscribers get it,
+      // checked live on the result page).
+      ...(test.format === "orientation_riasec" ? { unlocked: false } : {}),
     })
     .select("id")
     .single();
@@ -389,12 +392,11 @@ export async function submitFreeAttempt(
       answers,
       result: scored.result,
       guest_email: trimmedEmail,
-      // Blurred teaser until the visitor pays the unlock micro-payment —
-      // see createUnlockCheckoutSession / the Stripe webhook. Only the
-      // bipolar_pairs result has a teaser view (TeaserResult), so any other
-      // free test (e.g. the Boussole orientation test) is fully free: its
-      // result is unlocked immediately.
-      unlocked: test.format !== "bipolar_pairs",
+      // Partly free until the visitor pays the unlock micro-payment (see
+      // createUnlockCheckoutSession / the Stripe webhook): the express test
+      // shows a blurred teaser (TeaserResult), the Boussole shows the profile
+      // and the first 5 jobs. Any other free test is unlocked immediately.
+      unlocked: !["bipolar_pairs", "orientation_riasec"].includes(test.format),
     })
     .select("id")
     .single();

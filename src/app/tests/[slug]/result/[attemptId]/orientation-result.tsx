@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { scoreOrientation } from "@/lib/assessments/scoring";
 import { RadarChart } from "@/components/dimension-charts";
 
@@ -29,7 +29,13 @@ const TAG_LABELS: Record<string, string> = {
   reconv: "accessible en reconversion",
 };
 
-export function OrientationResult({ result }: { result: OrientationResultData }) {
+export function OrientationResult({
+  result,
+  jobsGate,
+}: {
+  result: OrientationResultData;
+  jobsGate?: ReactNode;
+}) {
   const universLabels = result.universLabels;
   const [audience, setAudience] = useState<"lyc" | "adu">("lyc");
   const [levelFilter, setLevelFilter] = useState<"tous" | "court" | "long" | "reconv">("tous");
@@ -247,10 +253,13 @@ export function OrientationResult({ result }: { result: OrientationResultData })
       </div>
 
       <div className="mt-8">
-        <h3 className="text-xl font-semibold">Les métiers qui vous correspondent</h3>
+        <h3 className="text-xl font-semibold">
+          {jobsGate ? "Vos 5 premiers métiers" : "Les métiers qui vous correspondent"}
+        </h3>
         <p className="mt-1 text-sm text-muted">
           Classement par compatibilité avec vos activités, vos intérêts, vos compétences et vos valeurs. Un pourcentage élevé n&apos;est pas une recommandation : c&apos;est une invitation à aller lire la fiche du métier et à rencontrer quelqu&apos;un qui l&apos;exerce.
         </p>
+        {!jobsGate && (
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
           {(
             [
@@ -275,6 +284,7 @@ export function OrientationResult({ result }: { result: OrientationResultData })
             </button>
           ))}
         </div>
+        )}
 
         <div className="mt-4 divide-y divide-card-border">
           {shownJobs.map((m) => (
@@ -323,6 +333,7 @@ export function OrientationResult({ result }: { result: OrientationResultData })
         {filteredJobs.length === 0 && (
           <p className="mt-4 text-sm text-muted-foreground">Aucun métier dans ce filtre. Revenez à « tous les métiers ».</p>
         )}
+        {jobsGate}
       </div>
 
       <div className="mt-8 rounded-xl border border-card-border bg-card p-6">

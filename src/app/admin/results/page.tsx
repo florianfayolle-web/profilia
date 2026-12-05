@@ -112,7 +112,9 @@ export default async function AdminResultsPage() {
                   {summarize(a.result as Record<string, unknown> | null)}
                 </td>
                 <td className="px-4 py-3">
-                  {freeIds.has(a.test_id) ? (
+                  {(a.result as { _paid?: { cents: number } } | null)?._paid ? (
+                    <span className="text-green-600 dark:text-green-400">Oui</span>
+                  ) : freeIds.has(a.test_id) ? (
                     <span className="text-muted-foreground">Gratuit</span>
                   ) : a.unlocked ? (
                     <span className="text-green-600 dark:text-green-400">Oui</span>

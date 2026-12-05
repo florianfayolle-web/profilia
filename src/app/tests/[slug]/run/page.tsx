@@ -6,6 +6,7 @@ import type { Question, Test } from "@/lib/types";
 import { Quiz } from "./quiz";
 import { AssessmentQuiz } from "./assessment-quiz";
 import { getTestThemeStyle } from "@/lib/test-theme";
+import { PaidReportNotice } from "@/components/paid-report";
 
 export default async function RunTestPage(
   props: PageProps<"/tests/[slug]/run">
@@ -70,6 +71,7 @@ export default async function RunTestPage(
         style={getTestThemeStyle(test.slug)}
       >
         <div className="mx-auto max-w-2xl rounded-2xl border border-card-border bg-card p-6 shadow-sm sm:p-8">
+          <PaidReportNotice slug={test.slug} className="mb-4" />
           <h1 className="text-xl font-semibold tracking-tight">
             {test.title}
           </h1>
@@ -109,6 +111,7 @@ export default async function RunTestPage(
       style={getTestThemeStyle(test.slug)}
     >
       <div className="mx-auto max-w-2xl rounded-2xl border border-card-border bg-card p-6 shadow-sm sm:p-8">
+        <PaidReportNotice slug={test.slug} className="mb-4" />
         <h1 className="text-xl font-semibold tracking-tight">{test.title}</h1>
         <Quiz
           testSlug={test.slug}

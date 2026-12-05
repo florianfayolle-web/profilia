@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin } from "@/lib/admin";
 import { AdminNav } from "@/components/admin-nav";
+import { GUEST_UNLOCK_PRICE_CENTS } from "@/lib/pricing";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -144,6 +145,41 @@ export default async function AdminStatsPage() {
       .gte("viewed_at", d30),
   ]);
 
+  // Sales without a `purchases` row: unlocks paid on one attempt, with or
+  // without an account. Since 2026-12-05 the webhook stores the amount in
+  // result._paid; older ones are the unlocked guest attempts on a paid test
+  // or on the express test (1,99 EUR, dated by the test itself).
+  const paidTestIds = (tests ?? []).filter((t) => t.price_cents > 0).map((t) => t.id);
+  const expressIds = (tests ?? []).filter((t) => t.slug === "big-five-express").map((t) => t.id);
+  const [{ data: legacy }, { data: marked }] = await Promise.all([
+    admin
+      .from("attempts")
+      .select("id, test_id, completed_at, guest_email")
+      .is("user_id", null)
+      .eq("unlocked", true)
+      .in("test_id", [...paidTestIds, ...expressIds])
+      .limit(1000),
+    admin
+      .from("attempts")
+      .select("id, test_id, guest_email, paid:result->_paid")
+      .not("result->_paid", "is", null)
+      .limit(1000),
+  ]);
+  const saleById = new Map<string, { test_id: string; amount_cents: number; created_at: string }>();
+  const isTestEmail = (e: string | null) => !!e && e.endsWith("@example.com");
+  for (const a of legacy ?? []) {
+    if (!isTestEmail(a.guest_email)) {
+      saleById.set(a.id, { test_id: a.test_id, amount_cents: GUEST_UNLOCK_PRICE_CENTS, created_at: a.completed_at });
+    }
+  }
+  for (const a of (marked ?? []) as unknown as { id: string; test_id: string; guest_email: string | null; paid: { cents: number; at: string } }[]) {
+    if (!isTestEmail(a.guest_email)) {
+      saleById.set(a.id, { test_id: a.test_id, amount_cents: a.paid.cents, created_at: a.paid.at });
+    }
+  }
+  const unitSales = [...saleById.values()];
+  const allSales = [...(paidPurchases ?? []), ...unitSales];
+
   // Conversion funnel (30 days), from page_views (pageviews + /_event/ rows),
   // attempts and purchases.
   const pvBase = () =>
@@ -157,7 +193,8 @@ export default async function AdminStatsPage() {
     pvBase().like("path", "/_event/share_click%"),
     pvBase().eq("is_entry", true),
   ]);
-  const purchases30 = (paidPurchases ?? []).filter((p) => p.created_at >= d30).length;
+  const purchases30 = allSales.filter((p) => p.created_at >= d30).length;
+  const unitSales30 = unitSales.filter((p) => p.created_at >= d30).length;
   const funnel = [
     { key: "entry", label: "Visites (arrivées)", value: entry30.count ?? 0 },
     { key: "home", label: "Pages d'accueil vues", value: home30.count ?? 0 },
@@ -183,11 +220,11 @@ export default async function AdminStatsPage() {
   const titleById = new Map((tests ?? []).map((t) => [t.id, t.title]));
   const priceById = new Map((tests ?? []).map((t) => [t.id, t.price_cents]));
 
-  const revenueTotal = (paidPurchases ?? []).reduce((s, p) => s + (p.amount_cents ?? 0), 0);
-  const revenue30 = (paidPurchases ?? [])
+  const revenueTotal = allSales.reduce((s, p) => s + (p.amount_cents ?? 0), 0);
+  const revenue30 = allSales
     .filter((p) => p.created_at >= d30)
     .reduce((s, p) => s + (p.amount_cents ?? 0), 0);
-  const purchasesCount = paidPurchases?.length ?? 0;
+  const purchasesCount = allSales.length;
   const avgOrderCents = purchasesCount > 0 ? Math.round(revenueTotal / purchasesCount) : 0;
 
   const countByTest = new Map<string, number>();
@@ -205,7 +242,7 @@ export default async function AdminStatsPage() {
     }));
 
   const revenueByTest = new Map<string, number>();
-  for (const p of paidPurchases ?? []) {
+  for (const p of allSales) {
     if (!p.test_id) continue;
     revenueByTest.set(p.test_id, (revenueByTest.get(p.test_id) ?? 0) + (p.amount_cents ?? 0));
   }
@@ -248,7 +285,7 @@ export default async function AdminStatsPage() {
         <StatCard label="Tests passés" value={String(attemptsTotal ?? 0)} sub={`+${attempts7 ?? 0} sur 7j · +${attempts30 ?? 0} sur 30j`} />
         <StatCard label="Pages vues" value={String(views30 ?? 0)} sub={`sur 30j · ${views7 ?? 0} sur 7j`} />
         <StatCard label="Revenu total" value={euros(revenueTotal)} sub={`${purchasesCount} paiement${purchasesCount > 1 ? "s" : ""} à l'unité`} />
-        <StatCard label="Revenu 30j" value={euros(revenue30)} sub="paiements à l'unité" />
+        <StatCard label="Revenu 30j" value={euros(revenue30)} sub={`${purchases30} paiement${purchases30 > 1 ? "s" : ""} à l'unité, dont ${unitSales30} hors compte client`} />
         <StatCard label="Panier moyen" value={euros(avgOrderCents)} sub="par paiement à l'unité" />
         <StatCard label="Abonnements actifs" value={String(activeSubs ?? 0)} sub="actifs ou en essai" />
         <StatCard label="Leads marketing" value={String(leadsTotal ?? 0)} sub={`+${leads30 ?? 0} sur 30j`} />
@@ -282,6 +319,9 @@ export default async function AdminStatsPage() {
       <BarList items={topTests} />
 
       <h2 className="mt-14 text-xl font-semibold tracking-tight">Revenu par test</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Ventes avec et sans compte. Les remboursements faits dans Stripe ne sont pas déduits.
+      </p>
       <BarList items={topRevenue} />
     </div>
   );

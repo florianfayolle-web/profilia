@@ -964,6 +964,7 @@ GUIDES.push({
     {
       heading: "Lire ton résultat : profil, métiers et prochaines étapes",
       body: [
+        "Ton profil et tes 5 premiers métiers sont gratuits ; la liste complète des métiers et le PDF coûtent 1,99 €, une seule fois.",
         "Ton rapport détaille ton score sur les six dimensions (intérêt et maîtrise), tes trois dominantes avec leurs environnements de travail et leurs métiers, un classement des 122 métiers filtrable par niveau d'études, tes valeurs prioritaires avec des conseils dédiés, et un plan d'action en cinq étapes concrètes.",
         "Un pourcentage élevé sur un métier n'est pas une recommandation à suivre les yeux fermés : c'est une invitation à aller lire la fiche du métier et à rencontrer quelqu'un qui l'exerce, comme le rappelle le test lui-même.",
       ],
@@ -1032,7 +1033,7 @@ GUIDES.push({
     {
       question: "Quelle différence avec les autres tests de personnalité du site ?",
       answer:
-        "C'est le format le plus court, et le seul test dont le profil principal est gratuit (avec la Boussole, entièrement gratuite) : 20 questions contre 30 à 150 pour les autres tests, qui explorent chacun un modèle différent (SOSIE 2, DISC, Process Communication...) avec un rapport plus détaillé.",
+        "C'est le format le plus court, et l'un des deux tests ouverts sans payer (avec la Boussole, dont le profil et les 5 premiers métiers sont gratuits) : 20 questions contre 30 à 150 pour les autres tests, qui explorent chacun un modèle différent (SOSIE 2, DISC, Process Communication...) avec un rapport plus détaillé.",
     },
   ],
 });

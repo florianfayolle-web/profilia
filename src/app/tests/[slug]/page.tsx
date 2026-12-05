@@ -38,7 +38,7 @@ const getActiveTests = cache(async () => {
 });
 
 const SEO_TITLES: Record<string, string> = {
-  qi: "Test de QI gratuit : 40 questions + courbe de Gauss",
+  qi: "Test de QI gratuit : 60 questions + courbe de Gauss",
   disc: "Test DISC gratuit : trouve ton profil (8 profils)",
   tdah: "Test TDAH adulte gratuit : questionnaire DSM-5",
   hpi: "Test HPI gratuit : suis-je haut potentiel ?",
@@ -51,6 +51,63 @@ const SEO_TITLES: Record<string, string> = {
   "adapt-fr": "Test de personnalité pilote inspiré de l'ADAPT",
   "sosie2-en": "Pilot Personality Test inspired by SOSIE 2",
   "adapt-en": "Pilot Personality Test inspired by ADAPT",
+};
+
+// Questions people actually ask (search engines and AI assistants quote
+// these), answered from what the test really does. Shown on the page and in
+// its FAQPage data.
+const SLUG_FAQ: Record<string, { question: string; answer: string }[]> = {
+  orientation: [
+    {
+      question: "Quel métier est fait pour moi ?",
+      answer:
+        "La Boussole croise les activités qui t'attirent, tes centres d'intérêt, tes valeurs et ce que tu sais déjà faire, puis classe 122 métiers par compatibilité. Tu obtiens ton profil sur les 6 dimensions RIASEC et tes 5 premiers métiers gratuitement. Ce classement donne des pistes à vérifier sur le terrain, il ne décide pas à ta place.",
+    },
+    {
+      question: "Qu'est-ce que le modèle RIASEC ?",
+      answer:
+        "Six familles d'intérêts professionnels : Réaliste, Investigateur, Artistique, Social, Entreprenant et Conventionnel. Tes trois dominantes forment ton code. C'est le modèle utilisé par la plupart des questionnaires d'orientation, dont ceux de l'Onisep. Ce test s'en inspire, sans affiliation.",
+    },
+    {
+      question: "Ce test convient-il à une reconversion ?",
+      answer:
+        "Oui. Le résultat se lit de deux façons : lycée ou post-bac, ou reconversion professionnelle, avec des conseils, des formations courtes et un classement des métiers adaptés à ta situation.",
+    },
+  ],
+  pcm: [
+    {
+      question: "Est-ce le test Process Communication officiel ?",
+      answer:
+        "Non. « Six façons d'habiter sa vie » est un test original inspiré du modèle de Taibi Kahler, sans affiliation ni reproduction du questionnaire officiel. Le modèle officiel s'évalue avec un questionnaire validé, dépouillé par un professionnel certifié.",
+    },
+    {
+      question: "Quels sont les 6 profils ?",
+      answer:
+        "Empathique, Travaillomane, Persévérant, Rêveur, Rebelle et Promoteur. Chacun a sa façon de percevoir le monde, ses talents, ses besoins et ses réactions sous stress. Tout le monde porte les six, dans un ordre différent.",
+    },
+    {
+      question: "Quelle différence entre la base et la phase ?",
+      answer:
+        "La base est ta façon durable de percevoir le monde. La phase est le registre dans lequel tu vis en ce moment : elle indique tes besoins actuels et ce qui te met sous stress. Les deux peuvent être identiques ou différentes.",
+    },
+  ],
+  qi: [
+    {
+      question: "Ce test donne-t-il un QI officiel ?",
+      answer:
+        "Non. Il donne un score indicatif sur l'échelle habituelle (moyenne 100, écart-type 15). Seul un psychologue, avec un outil étalonné comme les échelles de Wechsler, peut mesurer un QI.",
+    },
+    {
+      question: "Combien de questions et combien de temps ?",
+      answer:
+        "La version adulte compte 60 questions sur 8 domaines : numérique, verbal, spatial, déductif, inductif, attention, organisation et raisonnement mécanique, avec environ 45 minutes. Les versions enfant (6-8, 9-11 et 12-14 ans) comptent 40 questions.",
+    },
+    {
+      question: "Quel est un QI moyen ?",
+      answer:
+        "Sur une échelle étalonnée, la moyenne est de 100 et environ deux personnes sur trois se situent entre 85 et 115. Un score de 130 ou plus concerne à peu près 2 % de la population.",
+    },
+  ],
 };
 
 export async function generateMetadata(
@@ -115,15 +172,18 @@ export default async function TestDetailPage(
   // price/access fields rather than hand-written per test (20+ tests) —
   // gives every /tests/[slug] page an FAQPage rich-result opportunity,
   // which only the category hub pages had until now.
+  const noFreeHeadline = ["logic_mcq", "forced_choice_pair", "forced_choice_quad", "situational_judgment", "adhd_screener"].includes(test.format);
   const testFaq = [
     {
       question: "Ce test est-il gratuit ?",
       answer:
-        test.price_cents === 0 && test.format === "bipolar_pairs"
+        test.format === "orientation_riasec"
+          ? "Les 88 propositions, ton profil sur les 6 dimensions et tes 5 premiers métiers sont gratuits, sans carte bancaire. La liste complète des métiers classés et le rapport PDF sont optionnels (1,99 €, une seule fois)."
+          : test.price_cents === 0 && test.format === "bipolar_pairs"
           ? "Oui, les questions et ton profil principal sont gratuits, sans carte bancaire. Le détail complet de tes dimensions et le rapport PDF sont optionnels (1,99 €)."
           : test.price_cents === 0
           ? "Oui, toutes les questions et ton résultat complet sont gratuits, sans carte bancaire."
-          : `Les questions sont gratuites et ton profil principal est offert. Seul le rapport détaillé est payant (${formatPrice(test.price_cents, test.currency)})${test.included_in_subscription ? ", ou inclus dans l'abonnement illimité" : ""}.`,
+          : `${noFreeHeadline ? "Les questions sont gratuites." : "Les questions sont gratuites et ton profil principal est offert."} Seul le rapport détaillé est payant (${formatPrice(test.price_cents, test.currency)})${test.included_in_subscription ? ", ou inclus dans l'abonnement illimité" : ""}.`,
     },
     {
       question: "Faut-il créer un compte pour passer ce test ?",
@@ -137,6 +197,7 @@ export default async function TestDetailPage(
       answer:
         "Oui, autant de fois que tu veux. Le contenu ne change pas, mais garde en tête que ton contexte du jour (fatigue, humeur, familiarité avec le format) peut légèrement influencer le résultat d'une fois sur l'autre.",
     },
+    ...(SLUG_FAQ[test.slug] ?? []),
   ];
 
   const category = getCategory(getTestCategory(test.slug));
@@ -218,7 +279,9 @@ export default async function TestDetailPage(
           <>
             <p className="text-sm text-muted">
               {access.isFree
-                ? "Ce test est gratuit."
+                ? test.format === "orientation_riasec"
+                  ? "Questions, profil et 5 premiers métiers gratuits. Liste complète et PDF : 1,99 €, en option."
+                  : "Ce test est gratuit."
                 : access.hasActiveSubscription
                   ? "Inclus dans ton abonnement."
                   : "Tu as déjà débloqué ce test."}

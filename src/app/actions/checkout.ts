@@ -260,11 +260,10 @@ export async function createBillingPortalSession() {
   redirect(session.url);
 }
 
-// Unblurs a guest attempt's result on the free test for a small one-time
-// fee — no account needed, the attempt's own id is what the webhook uses to
-// flip `unlocked` to true afterward. Reads the attempt with the admin
-// client since a guest has no session and relies on the "user_id is null"
-// RLS policy that only applies to normal (cookie-bearing) reads anyway.
+// Unlocks one attempt on a free test (express test, Boussole) for a small
+// one-time fee, no account needed: the attempt's own id is what the webhook
+// uses to flip `unlocked` to true. Admin client since a guest has no session;
+// an attempt owned by an account can only be paid by that account.
 export async function createUnlockCheckoutSession(
   testSlug: string,
   attemptId: string
@@ -272,12 +271,12 @@ export async function createUnlockCheckoutSession(
   const admin = createAdminClient();
   const { data: attempt } = await admin
     .from("attempts")
-    .select("id, guest_email, unlocked, test_id")
+    .select("id, user_id, guest_email, unlocked, test_id")
     .eq("id", attemptId)
-    .is("user_id", null)
     .maybeSingle();
 
-  if (!attempt) {
+  const { data: userData } = await (await createClient()).auth.getUser();
+  if (!attempt || (attempt.user_id && attempt.user_id !== userData.user?.id)) {
     redirect(`/tests/${testSlug}/result/${attemptId}`);
   }
   if (attempt.unlocked) {
@@ -286,22 +285,26 @@ export async function createUnlockCheckoutSession(
 
   const { data: unlockTest } = await admin
     .from("tests")
-    .select("title, currency")
+    .select("title, currency, price_cents")
     .eq("id", attempt.test_id)
     .single();
+
+  if (!unlockTest || unlockTest.price_cents !== 0) {
+    redirect(`/tests/${testSlug}/result/${attemptId}`);
+  }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     branding_settings: CHECKOUT_BRANDING,
     custom_text: CHECKOUT_SUBMIT_TEXT,
-    customer_email: attempt.guest_email ?? undefined,
+    customer_email: attempt.guest_email ?? userData.user?.email ?? undefined,
     line_items: [
       {
         price_data: {
-          currency: unlockTest?.currency ?? "eur",
+          currency: unlockTest.currency,
           unit_amount: GUEST_UNLOCK_PRICE_CENTS,
-          product_data: { name: unlockTest?.title ?? "Rapport complet" },
+          product_data: { name: unlockTest.title },
         },
         quantity: 1,
       },

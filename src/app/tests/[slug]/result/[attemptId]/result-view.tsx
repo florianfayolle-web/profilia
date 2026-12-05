@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { TestFormat } from "@/lib/types";
 import type {
   scoreBipolarPairs,
@@ -246,11 +247,14 @@ export function ResultView({
   result,
   language,
   testSlug,
+  jobsGate,
 }: {
   format: TestFormat;
   result: unknown;
   language: string;
   testSlug?: string;
+  // Boussole not unlocked: `result` only carries 5 jobs, this goes under them.
+  jobsGate?: ReactNode;
 }) {
   const lang: "fr" | "en" = language === "en" ? "en" : "fr";
 
@@ -1150,7 +1154,7 @@ export function ResultView({
   }
 
   if (format === "orientation_riasec") {
-    return <OrientationResult result={result as OrientationResultType} />;
+    return <OrientationResult result={result as OrientationResultType} jobsGate={jobsGate} />;
   }
 
   if (format !== "bipolar_pairs") {

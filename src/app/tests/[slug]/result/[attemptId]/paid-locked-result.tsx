@@ -6,6 +6,7 @@ import { createGuestPaidUnlockSession, createTestCheckoutSession } from "@/app/a
 import { formatPrice } from "@/lib/types";
 import Link from "next/link";
 import { PackOffer } from "@/components/pack-offer";
+import { PaidReportNotice } from "@/components/paid-report";
 
 // A single safe, real fact pulled from the visitor's own result — a
 // dominant style/type/trait *name*, never a score, percentage, or
@@ -38,6 +39,7 @@ export function PaidLockedResult({
   visual,
   guest = false,
   packOptions = [],
+  extract,
 }: {
   testSlug: string;
   attemptId: string;
@@ -56,6 +58,9 @@ export function PaidLockedResult({
   guest?: boolean;
   // Second-report choices for the 2,99 EUR pack (logged-in buyers only).
   packOptions?: { slug: string; title: string }[];
+  // A format-specific free extract (real text from this result) that replaces
+  // the generic headline, dimension list and blurred picture.
+  extract?: ReactNode;
 }) {
   if (pendingUnlock) {
     return (
@@ -69,6 +74,8 @@ export function PaidLockedResult({
 
   return (
     <div className="text-left">
+      {extract ?? (
+        <>
       {teaser?.headline ? (
         <div className="rounded-2xl border border-card-border bg-card p-6 text-center shadow-sm">
           <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
@@ -122,8 +129,11 @@ export function PaidLockedResult({
           </span>
         </div>
       </div>
+        </>
+      )}
 
       <div className="mt-6 rounded-2xl border border-primary/30 bg-card p-6">
+        {guest && <PaidReportNotice slug={testSlug} warnSecondPayment className="mb-4" />}
         <div className="flex flex-wrap gap-2">
           <span className="rounded-full border border-card-border px-2.5 py-1 text-[11px] text-muted">
             Résultat immédiat
@@ -137,7 +147,9 @@ export function PaidLockedResult({
         </div>
 
         <p className="mt-5 text-center text-xs text-muted">
-          Tu reçois : ton profil complet sur chaque dimension, tes points forts, tes axes de progression et le rapport en PDF.
+          {extract
+            ? "Tu reçois : ta phase actuelle, tes signaux de stress, tes besoins du moment, ton classement complet et le rapport en PDF."
+            : "Tu reçois : ton profil complet sur chaque dimension, tes points forts, tes axes de progression et le rapport en PDF."}
         </p>
         <div className="mt-3">
           <ConsentCheckoutButton
@@ -146,7 +158,7 @@ export function PaidLockedResult({
                 ? createGuestPaidUnlockSession.bind(null, testSlug, attemptId)
                 : createTestCheckoutSession.bind(null, testSlug, returnPath)
             }
-            label={`Débloquer mon rapport complet, ${formatPrice(priceCents, currency)}`}
+            label={`${extract ? "Voir ma phase et mon stress" : "Débloquer mon rapport complet"}, ${formatPrice(priceCents, currency)}`}
             className="w-full rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-sm shadow-primary/25 transition hover:opacity-90"
           />
         </div>

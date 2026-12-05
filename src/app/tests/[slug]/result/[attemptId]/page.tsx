@@ -8,6 +8,9 @@ import { ResultView } from "./result-view";
 import { OrientationNext } from "./orientation-next";
 import { ReminderOptIn } from "@/components/reminder-optin";
 import { SavePendingReport, ClearPendingReport } from "@/components/pending-report";
+import { SavePaidReport } from "@/components/paid-report";
+import { OrientationGate } from "./orientation-gate";
+import { PcmExtract } from "./pcm-extract";
 import { UpsellSection, NEXT_TEST_HOOKS, type NextTest } from "./upsell-section";
 import { TeaserResult, type TeaserData } from "./teaser-result";
 import type { scoreBipolarPairs } from "@/lib/assessments/scoring";
@@ -247,15 +250,47 @@ export default async function ResultPage(
   // Admins always see the full, unlocked report — that's the whole point
   // of /admin/results linking here.
   const isGuestAttempt = attempt.user_id === null;
+  // Boussole of a signed-in subscriber: the full list is part of the
+  // subscription, checked live.
+  const isOrientation = test?.format === "orientation_riasec";
+  let subscriberAccess = false;
+  if (isOrientation && !attempt.unlocked && attempt.user_id && attempt.user_id === userData.user?.id) {
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("id")
+      .eq("user_id", attempt.user_id)
+      .in("status", ["active", "trialing"])
+      .limit(1);
+    subscriberAccess = !!sub?.length;
+  }
   const isLocked = admin
     ? false
     : isFreeTest || isGuestAttempt
-      ? !attempt.unlocked
+      ? !attempt.unlocked && !subscriberAccess
       : !(access?.hasAccess ?? false);
   const pendingUnlock =
     isLocked && (searchParams.unlock === "success" || searchParams.checkout === "success");
 
   const viewingAsAdmin = admin && attempt.user_id !== userData.user?.id;
+
+  // A locked Boussole is a partial report, not a teaser: everything shows,
+  // except that only 5 jobs per audience ever leave the server.
+  const partialJobs = isOrientation && isLocked;
+  const orientationFull = isOrientation ? (attempt.result as ReturnType<typeof scoreOrientation>) : null;
+  const shownResult =
+    partialJobs && orientationFull
+      ? { ...orientationFull, jobsLyc: orientationFull.jobsLyc.slice(0, 5), jobsAdu: orientationFull.jobsAdu.slice(0, 5) }
+      : attempt.result;
+
+  const boughtAlone = Boolean((attempt.result as { _paid?: unknown } | null)?._paid) || test?.format === "bipolar_pairs";
+  // Guest who has paid for this very report: keep its link on this device.
+  const isPaidGuestReport =
+    isGuestAttempt &&
+    !viewingAsAdmin &&
+    (pendingUnlock || (!isLocked && (!isFreeTest || boughtAlone)));
+  const shortTitle = test?.title.split(/ [—:(]/)[0] ?? "";
+  const pcmBase =
+    test?.format === "pcm_likert" && isLocked ? (attempt.result as ReturnType<typeof scorePcm>).baseType : null;
 
   // "Ta prochaine étape" under a free test's result: free tests first (a
   // zero-friction next step), then the best complements, never the test
@@ -303,7 +338,7 @@ export default async function ResultPage(
   // Guest on a free test who left an email without ticking the opt-in: offer
   // it again here, at the moment they are looking at their result.
   let showReminderOptIn = false;
-  if (isGuestAttempt && isFreeTest && !isLocked && !viewingAsAdmin) {
+  if (isGuestAttempt && isFreeTest && (!isLocked || partialJobs) && !viewingAsAdmin) {
     const { data: lead } = await createAdminClient()
       .from("marketing_leads")
       .select("consent")
@@ -356,7 +391,7 @@ export default async function ResultPage(
         </div>
       </div>
 
-      {!isLocked && isGuestAttempt && !isFreeTest && !viewingAsAdmin && (
+      {!isLocked && isPaidGuestReport && (
         <div className="mb-6 rounded-xl border border-primary/30 bg-card p-4 text-sm print:hidden">
           <p className="font-medium">Garde ton rapport</p>
           <p className="mt-1 text-muted">
@@ -427,7 +462,7 @@ export default async function ResultPage(
         </div>
       )}
 
-      {isRichFormat && test && isLocked && isFreeTest && (
+      {isRichFormat && test && isLocked && isFreeTest && !partialJobs && (
         <div className="mt-6">
           <TeaserResult
             result={redactBipolarResult(
@@ -454,16 +489,38 @@ export default async function ResultPage(
             guest={isGuestAttempt}
             packOptions={packOptions}
             teaser={buildPartialTeaser(test.format, attempt.result)}
+            extract={
+              pcmBase ? (
+                <PcmExtract
+                  data={{
+                    name: pcmBase.name,
+                    citation: pcmBase.citation,
+                    perception: pcmBase.perception,
+                    talents: pcmBase.talents,
+                  }}
+                />
+              ) : undefined
+            }
           />
         </div>
       )}
 
-      {isGuestAttempt && !isFreeTest && test && !viewingAsAdmin &&
+      {isGuestAttempt && (!isFreeTest || isOrientation) && test && !viewingAsAdmin &&
         (isLocked ? (
-          <SavePendingReport path={`/tests/${slug}/result/${attemptId}`} title={test.title.split(/ [—:(]/)[0]} />
+          !pendingUnlock && <SavePendingReport path={`/tests/${slug}/result/${attemptId}`} title={shortTitle} />
         ) : (
-          <ClearPendingReport />
+          !isFreeTest && <ClearPendingReport />
         ))}
+      {isPaidGuestReport && <SavePaidReport path={`/tests/${slug}/result/${attemptId}`} title={shortTitle} />}
+
+      {partialJobs && !viewingAsAdmin && (
+        <a
+          href="#liste-complete"
+          className="mt-6 block rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-center text-sm font-medium text-primary print:hidden"
+        >
+          Ton profil et tes 5 premiers métiers sont offerts. La liste complète et le PDF : 1,99&nbsp;€ ↓
+        </a>
+      )}
 
       {slug === "orientation" && test && !isLocked && !viewingAsAdmin && (
         <a
@@ -480,13 +537,23 @@ export default async function ResultPage(
         </div>
       )}
 
-      {isRichFormat && test && !isLocked && (
+      {isRichFormat && test && (!isLocked || partialJobs) && (
         <div className="mt-6">
           <ResultView
             format={test.format}
-            result={attempt.result}
+            result={shownResult}
             language={test.language}
             testSlug={slug}
+            jobsGate={
+              partialJobs && orientationFull ? (
+                <OrientationGate
+                  testSlug={slug}
+                  attemptId={attemptId}
+                  total={orientationFull.jobsLyc.length}
+                  pendingUnlock={pendingUnlock}
+                />
+              ) : undefined
+            }
           />
         </div>
       )}

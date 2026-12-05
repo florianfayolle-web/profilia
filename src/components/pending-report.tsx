@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { readPaidReports } from "@/components/paid-report";
 
 const KEY = "profilia_pending_report";
 
@@ -26,11 +27,15 @@ export function ClearPendingReport() {
 }
 
 export function PendingReportBanner() {
-  const [item, setItem] = useState<{ path: string; title: string } | null>(null);
+  const [item, setItem] = useState<{ path: string; title: string; paid?: boolean } | null>(null);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) return;
+      if (!raw) {
+        const paid = readPaidReports()[0];
+        if (paid) setItem({ path: paid.path, title: paid.title, paid: true });
+        return;
+      }
       const v = JSON.parse(raw) as { path: string; title: string; at: number };
       // Only for 14 days, and only our own result paths.
       if (Date.now() - v.at > 14 * 86400_000 || !/^\/tests\/[^/]+\/result\/[0-9a-f-]{36}$/.test(v.path)) {
@@ -43,9 +48,9 @@ export function PendingReportBanner() {
   if (!item) return null;
   return (
     <div className="border-b border-primary/20 bg-primary/5 px-4 py-2 text-center text-sm">
-      Ton rapport « {item.title} » t&apos;attend.{" "}
+      {item.paid ? <>Ton rapport « {item.title} » est débloqué.</> : <>Ton rapport « {item.title} » t&apos;attend.</>}{" "}
       <Link href={item.path} className="font-semibold text-primary hover:underline">
-        Le débloquer, 1,99&nbsp;€ →
+        {item.paid ? <>Retrouver mon rapport →</> : <>Le débloquer, 1,99&nbsp;€ →</>}
       </Link>
     </div>
   );

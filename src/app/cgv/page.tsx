@@ -62,8 +62,10 @@ export default function CGVPage() {
             <li>
               À l&apos;unité : 1,99 € TTC pour débloquer le rapport complet
               d&apos;un test, à vie. Depuis le résultat du test gratuit
-              d&apos;introduction, le déblocage du détail de ce test est
-              également proposé à 1,99 € TTC, limité au rapport de ce test.
+              d&apos;introduction (détail des dimensions) ou de la Boussole
+              d&apos;orientation (liste complète des métiers et PDF), le
+              déblocage est également proposé à 1,99 € TTC, limité à ce
+              résultat.
             </li>
             <li>
               Pack de deux rapports : 2,99 € TTC pour débloquer, en un seul

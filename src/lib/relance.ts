@@ -29,11 +29,13 @@ export function verifyUnsubscribeToken(email: string, token: string) {
 const esc = (v: string) =>
   v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-function buildMail(opts: { free: boolean; title: string; resultUrl: string; unsubUrl: string }) {
+function buildMail(opts: { free: boolean; orientation: boolean; title: string; resultUrl: string; unsubUrl: string }) {
   const subject = opts.free ? `Ton résultat « ${opts.title} », et la suite` : `Ton profil « ${opts.title} » t'attend`;
   const offer = opts.free
     ? "Ton résultat est toujours disponible. Pour aller plus loin, chaque rapport complet (avec PDF) coûte 1,99 €, une seule fois, sans abonnement."
-    : "Ton profil principal est offert, et le détail complet de tes dimensions (avec le rapport PDF) est à 1,99 €, sans abonnement.";
+    : opts.orientation
+      ? "Ton profil et tes 5 premiers métiers sont offerts, et la liste complète avec le rapport PDF est à 1,99 €, sans abonnement."
+      : "Ton profil principal est offert, et le détail complet de tes dimensions (avec le rapport PDF) est à 1,99 €, sans abonnement.";
   const text = `Salut,
 
 Hier, tu as passé le test « ${opts.title} » sur Profilia. ${offer}
@@ -103,6 +105,7 @@ export async function runRelance({ dryRun }: { dryRun: boolean }) {
     if (!transporter) continue;
     const mail = buildMail({
       free: (test?.price_cents ?? 0) === 0 && !!attempt.unlocked,
+      orientation: lead.test_slug === "orientation",
       title: test?.title ?? "Profilia",
       resultUrl: `${SITE_URL}/tests/${lead.test_slug}/result/${lead.attempt_id}?utm_source=email&utm_medium=relance&utm_campaign=j1`,
       unsubUrl: `${SITE_URL}/api/unsubscribe?e=${encodeURIComponent(lead.email)}&t=${unsubscribeToken(lead.email)}`,

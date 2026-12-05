@@ -97,9 +97,34 @@ export async function POST(request: Request) {
         } else if (attemptId) {
           // Guest micro-payment to unblur a free test's result — no
           // user_id, the attempt's own id is the only key we have.
+          const { data: row, error: readError } = await supabase
+            .from("attempts")
+            .select("result")
+            .eq("id", attemptId)
+            .maybeSingle();
+          if (readError && !isForeignEventError(readError)) {
+            console.error("attempt read failed", readError);
+            return NextResponse.json({ error: "db" }, { status: 500 });
+          }
+          // These sales have no `purchases` row (it needs a user): the amount
+          // is kept on the attempt itself, for /admin/stats.
+          const previous = (row?.result ?? {}) as Record<string, unknown>;
           const { error } = await supabase
             .from("attempts")
-            .update({ unlocked: true })
+            .update({
+              unlocked: true,
+              ...(row
+                ? {
+                    result: {
+                      ...previous,
+                      _paid: previous._paid ?? {
+                        cents: session.amount_total ?? 0,
+                        at: new Date(event.created * 1000).toISOString(),
+                      },
+                    },
+                  }
+                : {}),
+            })
             .eq("id", attemptId);
           if (error && !isForeignEventError(error)) {
             console.error("attempt unlock failed", error);
