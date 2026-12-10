@@ -199,7 +199,8 @@ export default async function TestDetailPage(
   // price/access fields rather than hand-written per test (20+ tests) —
   // gives every /tests/[slug] page an FAQPage rich-result opportunity,
   // which only the category hub pages had until now.
-  const noFreeHeadline = ["logic_mcq", "forced_choice_pair", "forced_choice_quad", "situational_judgment", "adhd_screener"].includes(test.format);
+  const noFreeHeadline = ["forced_choice_pair", "forced_choice_quad", "adhd_screener"].includes(test.format);
+  const freeFact = ["logic_mcq", "situational_judgment"].includes(test.format) ? "ton point le plus fort" : "ton profil principal";
   const testFaq = [
     {
       question: "Ce test est-il gratuit ?",
@@ -210,7 +211,7 @@ export default async function TestDetailPage(
           ? "Oui, les questions et ton profil principal sont gratuits, sans carte bancaire. Le détail complet de tes dimensions et le rapport PDF sont optionnels (1,99 €)."
           : test.price_cents === 0
           ? "Oui, toutes les questions et ton résultat complet sont gratuits, sans carte bancaire."
-          : `${noFreeHeadline ? "Les questions sont gratuites." : "Les questions sont gratuites et ton profil principal est offert."} Seul le rapport détaillé est payant (${formatPrice(test.price_cents, test.currency)})${test.included_in_subscription ? ", ou inclus dans l'abonnement illimité" : ""}.`,
+          : `${noFreeHeadline ? "Les questions sont gratuites." : `Les questions sont gratuites et ${freeFact} est offert.`} Seul le rapport détaillé est payant (${formatPrice(test.price_cents, test.currency)})${test.included_in_subscription ? ", ou inclus dans l'abonnement illimité" : ""}.`,
     },
     {
       question: "Faut-il créer un compte pour passer ce test ?",

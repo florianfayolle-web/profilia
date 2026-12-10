@@ -65,6 +65,12 @@ function redactBipolarResult(
 // covers, for the locked PaidLockedResult screen. adhd_screener is
 // deliberately excluded — even a positive/negative hint here would give
 // away the one thing paying for the report is meant to reveal.
+// Free hook for scored tests: the name of the best area, never its score.
+function strongestPoint(dimensions: { label: string; scorePercent: number }[]) {
+  const best = [...dimensions].sort((a, b) => b.scorePercent - a.scorePercent)[0];
+  return best && best.scorePercent > 0 ? { label: "Ton point le plus fort", value: best.label } : null;
+}
+
 function buildPartialTeaser(format: TestFormat, result: unknown): PartialTeaser {
   switch (format) {
     case "bipolar_pairs": {
@@ -128,11 +134,17 @@ function buildPartialTeaser(format: TestFormat, result: unknown): PartialTeaser 
     }
     case "situational_judgment": {
       const r = result as ReturnType<typeof scoreSituationalJudgment>;
-      return { headline: null, dimensionNames: r.dimensionResults.map((d) => d.label) };
+      return {
+        headline: strongestPoint(r.dimensionResults),
+        dimensionNames: r.dimensionResults.map((d) => d.label),
+      };
     }
     case "logic_mcq": {
       const r = result as ReturnType<typeof scoreLogicMcq>;
-      return { headline: null, dimensionNames: r.dimensionResults.map((d) => d.label) };
+      return {
+        headline: strongestPoint(r.dimensionResults),
+        dimensionNames: r.dimensionResults.map((d) => d.label),
+      };
     }
     default:
       return { headline: null, dimensionNames: [] };
