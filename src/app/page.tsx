@@ -34,7 +34,7 @@ const SAMPLE_PROFILE = [
   { label: "Adaptabilité", value: 0.61 },
 ];
 
-const FLAGSHIP_TEST_SLUGS = ["disc", "qi", "orientation", "tdah", "hpi", "animal-totem"];
+const FLAGSHIP_TEST_SLUGS = ["pcm", "disc", "qi", "orientation", "tdah", "hpi"];
 
 const FAQ = [
   {

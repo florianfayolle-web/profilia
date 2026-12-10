@@ -44,7 +44,8 @@ const SEO_TITLES: Record<string, string> = {
   hpi: "Test HPI gratuit : suis-je haut potentiel ?",
   "big-five-express": "Test de personnalité gratuit (Big Five) en 5 min",
   orientation: "Test d'orientation gratuit : quel métier pour toi ?",
-  pcm: "Test Process Communication gratuit : ton profil",
+  pcm: "Test Process Com gratuit en ligne (PCM) : ton profil",
+  "td12-fr": "Test TD-12 en ligne : 110 situations, questions gratuites",
   "type-cognitif-16": "Test des 16 personnalités (type MBTI) gratuit",
   "personnalite-50": "Test « Qui suis-je ? » : 50 paires, 5 dimensions",
   "sosie2-fr": "Test de personnalité pilote inspiré du SOSIE 2",
@@ -91,6 +92,18 @@ const SLUG_FAQ: Record<string, { question: string; answer: string }[]> = {
         "La base est ta façon durable de percevoir le monde. La phase est le registre dans lequel tu vis en ce moment : elle indique tes besoins actuels et ce qui te met sous stress. Les deux peuvent être identiques ou différentes.",
     },
   ],
+  "td12-fr": [
+    {
+      question: "Est-ce le TD-12 officiel ?",
+      answer:
+        "Non. C'est un outil d'entraînement inspiré du format TD-12, avec des situations originales. Il ne reproduit aucun test propriétaire et n'est affilié à aucune compagnie.",
+    },
+    {
+      question: "Comment se préparer au TD-12 ?",
+      answer:
+        "Réponds comme tu agirais vraiment, en gardant la même logique du début à la fin : des situations de contrôle vérifient la cohérence de tes réponses. S'entraîner permet surtout de découvrir le format et de ne pas être surpris le jour J.",
+    },
+  ],
   qi: [
     {
       question: "Ce test donne-t-il un QI officiel ?",
@@ -110,6 +123,20 @@ const SLUG_FAQ: Record<string, { question: string; answer: string }[]> = {
   ],
 };
 
+const SEO_DESCRIPTIONS: Record<string, string> = {
+  pcm: "Test PCM en ligne inspiré de la Process Com : 72 questions gratuites, ta base de personnalité offerte parmi 6 profils. Sans compte, résultat immédiat.",
+  "td12-fr": "Entraîne-toi au TD-12 en ligne : 110 mises en situation « Profil Pilote », questions gratuites, rapport détaillé à 1,99 €. Outil non officiel.",
+};
+
+// Shown next to the start button: knowing the length up front, and that a
+// pause is possible, is what gets a long questionnaire finished.
+const LENGTH_NOTE: Record<string, string> = {
+  pcm: "72 questions, environ 9 minutes.",
+  orientation: "88 propositions, environ 10 minutes.",
+  "td12-fr": "110 situations, compte 25 à 30 minutes.",
+  qi: "60 questions en version adulte (40 pour les enfants), jusqu'à 45 minutes.",
+};
+
 export async function generateMetadata(
   props: PageProps<"/tests/[slug]">
 ): Promise<Metadata> {
@@ -123,7 +150,7 @@ export async function generateMetadata(
 
   return {
     title: seoTitle,
-    description: clipDescription(test.description),
+    description: SEO_DESCRIPTIONS[test.slug] ?? clipDescription(test.description),
     alternates: { canonical: `/tests/${test.slug}` },
     openGraph: {
       title: test.title,
@@ -275,6 +302,11 @@ export default async function TestDetailPage(
       })()}
 
       <div className="mt-10 rounded-xl border border-card-border bg-card p-6">
+        {LENGTH_NOTE[test.slug] && (
+          <p className="mb-3 text-sm font-medium">
+            {LENGTH_NOTE[test.slug]} Ta progression reste sur cet appareil : tu peux reprendre pendant 48 h.
+          </p>
+        )}
         {access.hasAccess ? (
           <>
             <p className="text-sm text-muted">
@@ -343,6 +375,32 @@ export default async function TestDetailPage(
           </>
         )}
       </div>
+
+      {test.slug === "pcm" && (
+        <div className="mt-12">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Test Process Com (PCM) en ligne : les 6 profils
+          </h2>
+          <p className="mt-3 text-sm text-muted">
+            La Process Com décrit six façons de percevoir le monde. Nous les avons tous les six en nous, dans
+            un ordre propre à chacun : le premier est la base. Le test te la révèle gratuitement.
+          </p>
+          <ul className="mt-4 space-y-3 text-sm">
+            {[
+              ["Empathique", "perçoit par les émotions : l'ambiance, le lien, l'attention aux autres."],
+              ["Travaillomane", "perçoit par la pensée : les faits, l'organisation, le travail bien structuré."],
+              ["Persévérant", "perçoit par les opinions : les convictions, l'engagement, la loyauté."],
+              ["Rêveur", "perçoit par l'imagination : le calme, le recul, la réflexion intérieure."],
+              ["Rebelle", "perçoit par les réactions : le jeu, l'humour, la spontanéité."],
+              ["Promoteur", "perçoit par l'action : le défi, l'initiative, le goût du risque."],
+            ].map(([name, text]) => (
+              <li key={name}>
+                <span className="font-semibold">{name}</span> <span className="text-muted">{text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-12 border-t border-card-border/60 pt-10">
         <h2 className="text-xl font-semibold tracking-tight">Questions fréquentes</h2>

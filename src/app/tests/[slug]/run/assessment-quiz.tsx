@@ -9,6 +9,7 @@ import { QuizIntro } from "@/components/quiz-intro";
 import { AnswerDemo } from "@/components/answer-demo";
 import { QuizLoading } from "@/components/quiz-loading";
 import { EmailGate } from "@/components/email-gate";
+import { useQuizSave } from "@/components/quiz-save";
 import { QiAgeGate } from "@/components/qi-age-gate";
 import { TdahAgeGate, TdahChildNotice } from "@/components/tdah-age-gate";
 import { DiscQuiz } from "./disc-quiz";
@@ -369,6 +370,18 @@ function GenericAssessmentQuiz({
 
   const item = items[step] as { id: number };
   const isLast = step === items.length - 1;
+  const save = useQuizSave<string | number>({
+    id: testSlug === "qi" ? (qiAgeChoice ? `qi-${qiAgeChoice}` : "") : testSlug,
+    testSlug,
+    total: items.length,
+    step,
+    answers,
+    onRestore: (savedStep, savedAnswers) => {
+      setStep(savedStep);
+      setAnswers(savedAnswers);
+      setStarted(true);
+    },
+  });
   // adhd_screener's items array is [...dimension items, ...contextItems]
   // (see getItems above) — anything at/after that split is a yes/no
   // context question, not a frequency slider.
@@ -396,6 +409,7 @@ function GenericAssessmentQuiz({
             setError(result.error);
             setSelectedValue(null);
           } else {
+            save.clear();
             router.push(result.redirectTo);
           }
         });
@@ -443,7 +457,8 @@ function GenericAssessmentQuiz({
             if ("error" in result) {
               setError(result.error);
             } else {
-              router.push(result.redirectTo);
+              save.clear();
+            router.push(result.redirectTo);
             }
           });
         }}
@@ -457,6 +472,7 @@ function GenericAssessmentQuiz({
 
   return (
     <div className="mt-6">
+      {save.notice}
       <ProgressBar step={step} total={items.length} />
 
       <div key={step} className="fade-in mt-6">

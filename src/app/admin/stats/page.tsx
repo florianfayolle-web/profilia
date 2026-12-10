@@ -184,7 +184,7 @@ export default async function AdminStatsPage() {
   // attempts and purchases.
   const pvBase = () =>
     admin.from("page_views").select("id", { count: "exact", head: true }).gte("viewed_at", d30);
-  const [home30, run30, result30, unlock30, blocked30, share30, entry30] = await Promise.all([
+  const [home30, run30, result30, unlock30, blocked30, share30, entry30, half30] = await Promise.all([
     pvBase().eq("path", "/"),
     pvBase().like("path", "/tests/%/run"),
     pvBase().like("path", "/tests/%/result/%"),
@@ -192,6 +192,7 @@ export default async function AdminStatsPage() {
     pvBase().like("path", "/_event/unlock_blocked_consent%"),
     pvBase().like("path", "/_event/share_click%"),
     pvBase().eq("is_entry", true),
+    pvBase().like("path", "/_event/quiz_progress/%-50"),
   ]);
   const purchases30 = allSales.filter((p) => p.created_at >= d30).length;
   const unitSales30 = unitSales.filter((p) => p.created_at >= d30).length;
@@ -199,6 +200,7 @@ export default async function AdminStatsPage() {
     { key: "entry", label: "Visites (arrivées)", value: entry30.count ?? 0 },
     { key: "home", label: "Pages d'accueil vues", value: home30.count ?? 0 },
     { key: "run", label: "Questionnaires ouverts", value: run30.count ?? 0 },
+    { key: "half", label: "Questionnaires arrivés à la moitié (depuis le 10/12)", value: half30.count ?? 0 },
     { key: "attempts", label: "Tests terminés", value: attempts30 ?? 0 },
     { key: "result", label: "Pages résultat vues", value: result30.count ?? 0 },
     { key: "unlock", label: "Clic « Débloquer » (case cochée)", value: unlock30.count ?? 0 },

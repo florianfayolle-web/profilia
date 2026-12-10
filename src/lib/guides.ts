@@ -86,7 +86,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "test-td12",
     testSlug: "td12-fr",
-    title: "Test TD12 : jugement situationnel, comment ça marche",
+    title: "Test TD-12 (TD12) : jugement situationnel, comment s'entraîner",
     metaDescription:
       "Le format TD12 (jugement situationnel) expliqué : mises en situation, notation par rang, et comment t'entraîner avant un entretien de sélection.",
     intro:
@@ -791,7 +791,7 @@ GUIDES.push({
 GUIDES.push({
   slug: "test-process-communication",
   testSlug: "pcm",
-  title: "Test de personnalité inspiré de la Process Communication : comment ça marche",
+  title: "Test Process Com (PCM) en ligne : les 6 profils et comment lire ton résultat",
   metaDescription:
     "Comprendre le modèle de la Process Communication (Taibi Kahler), les 6 profils de personnalité (Empathique, Travaillomane, Persévérant, Rêveur, Rebelle, Promoteur), et comment lire ton résultat base/phase.",
   intro:

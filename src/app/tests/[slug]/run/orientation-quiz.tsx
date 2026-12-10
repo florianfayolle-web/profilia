@@ -7,6 +7,7 @@ import { EmailGate } from "@/components/email-gate";
 import { QuizIntro } from "@/components/quiz-intro";
 import { AnswerDemo } from "@/components/answer-demo";
 import { QuizLoading } from "@/components/quiz-loading";
+import { useQuizSave } from "@/components/quiz-save";
 import { SliderQuestion } from "./assessment-quiz";
 import type { OrientationDefinition } from "@/lib/assessments/types";
 
@@ -63,6 +64,18 @@ export function OrientationQuiz({
   const isFirstOfPart = step === 0 || items[step - 1].part !== item.part;
   const info = PART_INFO[item.part];
   const labels = definition.scaleLabels[info.scale];
+  const save = useQuizSave<number>({
+    id: testSlug,
+    testSlug,
+    total: items.length,
+    step,
+    answers,
+    onRestore: (savedStep, savedAnswers) => {
+      setStep(savedStep);
+      setAnswers(savedAnswers);
+      setStarted(true);
+    },
+  });
 
   function choose(value: number) {
     if (!item) return;
@@ -80,7 +93,8 @@ export function OrientationQuiz({
         if ("error" in result) {
           setError(result.error);
         } else {
-          router.push(result.redirectTo);
+          save.clear();
+              router.push(result.redirectTo);
         }
       });
       return;
@@ -105,6 +119,7 @@ export function OrientationQuiz({
             if ("error" in result) {
               setError(result.error);
             } else {
+              save.clear();
               router.push(result.redirectTo);
             }
           });
@@ -146,6 +161,7 @@ export function OrientationQuiz({
 
   return (
     <div className="mt-6">
+      {save.notice}
 
       <div className="mt-4 flex items-baseline justify-between text-sm text-muted">
         <span>Question {step + 1} / {items.length}</span>

@@ -6,6 +6,7 @@ import { submitAssessmentAttempt } from "@/app/actions/assessments";
 import { QuizIntro } from "@/components/quiz-intro";
 import { AnswerDemo } from "@/components/answer-demo";
 import { QuizLoading } from "@/components/quiz-loading";
+import { useQuizSave } from "@/components/quiz-save";
 import type { PcmAnswer, PcmDefinition } from "@/lib/assessments/types";
 
 export function PcmQuiz({
@@ -34,6 +35,19 @@ export function PcmQuiz({
   // A preview slice can contain only "base" items — treat that as one
   // single part instead of showing a bogus "part 2 of length -1".
   const effectiveSplit = splitIndex === -1 ? items.length : splitIndex;
+  const save = useQuizSave<PcmAnswer>({
+    id: testSlug,
+    testSlug,
+    total: items.length,
+    step,
+    answers,
+    onRestore: (savedStep, savedAnswers) => {
+      setStep(savedStep);
+      setAnswers(savedAnswers);
+      setStarted(true);
+      setShownAt(Date.now());
+    },
+  });
 
   function choose(value: number) {
     if (!item) return;
@@ -49,6 +63,7 @@ export function PcmQuiz({
         if ("error" in result) {
           setError(result.error);
         } else {
+          save.clear();
           router.push(result.redirectTo);
         }
       });
@@ -143,7 +158,8 @@ export function PcmQuiz({
 
   return (
     <div className="mt-6">
-      <div className="flex items-center justify-between gap-3">
+      {save.notice}
+      <div className="mt-4 flex items-center justify-between gap-3">
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
           style={{ backgroundColor: `${partColor}1f`, color: partColor }}
