@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getTestAccess } from "@/lib/access";
 import { formatPrice, type Test } from "@/lib/types";
 import { createTestCheckoutSession } from "@/app/actions/checkout";
@@ -237,7 +238,8 @@ export default async function TestDetailPage(
         .slice(0, 4)
     : [];
 
-  const { data: articles } = await (await createClient())
+  // Articles are not readable with the public key.
+  const { data: articles } = await createAdminClient()
     .from("articles")
     .select("slug, title")
     .eq("status", "published")

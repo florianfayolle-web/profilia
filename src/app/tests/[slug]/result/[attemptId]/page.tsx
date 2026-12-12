@@ -612,10 +612,6 @@ export default async function ResultPage(
           </Link>
         )}
       </div>
-
-      <p className="mt-6 text-center text-xs text-muted-foreground print:hidden">
-        Test : {slug}
-      </p>
     </div>
   );
 }
