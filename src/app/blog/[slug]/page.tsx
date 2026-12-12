@@ -70,6 +70,19 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
     .map((t) => GUIDES.find((g) => g.testSlug === t.slug))
     .filter((g): g is (typeof GUIDES)[number] => !!g);
 
+  // Each article links to the next three of its category (wrapping round), so
+  // every one of them gets links from its neighbours and none is a dead end.
+  const { data: siblings } = await createAdminClient()
+    .from("articles")
+    .select("slug, title")
+    .eq("status", "published")
+    .eq("category", article.category)
+    .order("published_at")
+    .returns<Pick<ArticleRow, "slug" | "title">[]>();
+  const here = siblings?.findIndex((a) => a.slug === article.slug) ?? -1;
+  const readNext =
+    here < 0 ? [] : [1, 2, 3].map((n) => siblings![(here + n) % siblings!.length]).filter((a, i, all) => a.slug !== article.slug && all.indexOf(a) === i);
+
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -150,6 +163,19 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
                 <span className="text-muted">
                   {test.price_cents === 0 ? "Gratuit →" : "Découvrir →"}
                 </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {readNext.length > 0 && (
+        <div className="mt-6">
+          <p className="text-sm font-medium text-foreground/80">À lire aussi</p>
+          <div className="mt-3 flex flex-col gap-2">
+            {readNext.map((a) => (
+              <Link key={a.slug} href={`/blog/${a.slug}`} className="text-sm text-primary hover:underline">
+                {a.title} →
               </Link>
             ))}
           </div>

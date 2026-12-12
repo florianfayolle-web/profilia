@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -504,6 +505,7 @@ export default async function ResultPage(
             extract={
               pcmBase ? (
                 <PcmExtract
+                  price={formatPrice(test.price_cents, test.currency)}
                   data={{
                     name: pcmBase.name,
                     citation: pcmBase.citation,

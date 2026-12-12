@@ -132,7 +132,7 @@ export function PaidLockedResult({
         </>
       )}
 
-      <div className="mt-6 rounded-2xl border border-primary/30 bg-card p-6">
+      <div id="debloquer" className="mt-6 scroll-mt-20 rounded-2xl border border-primary/30 bg-card p-6">
         {guest && <PaidReportNotice slug={testSlug} warnSecondPayment className="mb-4" />}
         <div className="flex flex-wrap gap-2">
           <span className="rounded-full border border-card-border px-2.5 py-1 text-[11px] text-muted">

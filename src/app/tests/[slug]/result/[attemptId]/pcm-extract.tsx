@@ -15,7 +15,7 @@ const LOCKED = [
   ["Ton classement des 6 profils", "Tes scores, ton quotidien et l'indice de fiabilité de tes réponses."],
 ];
 
-export function PcmExtract({ data }: { data: PcmExtractData }) {
+export function PcmExtract({ data, price }: { data: PcmExtractData; price: string }) {
   return (
     <>
       <div className="rounded-2xl border border-card-border bg-card p-6 shadow-sm">
@@ -31,6 +31,14 @@ export function PcmExtract({ data }: { data: PcmExtractData }) {
         <p className="mt-4 text-sm font-semibold">Tes talents</p>
         <p className="mt-1 text-sm text-foreground/80">{data.talents}</p>
       </div>
+
+      {/* The pay button sits more than a screen below on a phone. */}
+      <a
+        href="#debloquer"
+        className="mt-4 block rounded-full bg-primary px-6 py-3 text-center text-sm font-medium text-primary-foreground shadow-sm shadow-primary/25 transition hover:opacity-90"
+      >
+        Voir ma phase et mon stress, {price}
+      </a>
 
       <div className="mt-6 rounded-2xl border border-card-border bg-card p-6">
         <p className="text-base font-semibold">Ce que ton rapport te dit ensuite</p>

@@ -237,6 +237,14 @@ export default async function TestDetailPage(
         .slice(0, 4)
     : [];
 
+  const { data: articles } = await (await createClient())
+    .from("articles")
+    .select("slug, title")
+    .eq("status", "published")
+    .contains("related_slugs", [test.slug])
+    .order("published_at", { ascending: false })
+    .limit(4);
+
   return (
     <div
       className="mx-auto max-w-2xl px-6 py-16"
@@ -428,6 +436,21 @@ export default async function TestDetailPage(
                   className="text-sm text-primary hover:underline"
                 >
                   {t.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {!!articles?.length && (
+        <div className="mt-10">
+          <h2 className="text-sm font-semibold text-muted-foreground">Sur le même sujet</h2>
+          <ul className="mt-3 space-y-2">
+            {articles.map((a) => (
+              <li key={a.slug}>
+                <Link href={`/blog/${a.slug}`} className="text-sm text-primary hover:underline">
+                  {a.title}
                 </Link>
               </li>
             ))}

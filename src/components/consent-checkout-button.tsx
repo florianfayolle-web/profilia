@@ -45,14 +45,29 @@ export function ConsentCheckoutButton({
       </label>
       {showHint && (
         <p className="mt-2 text-left text-xs font-medium text-red-600">
-          Coche la case ci-dessus pour continuer vers le paiement.
+          Il reste à accepter la phrase ci-dessus.
         </p>
       )}
       {/* Not `disabled`: a greyed-out button gave no hint why it did nothing.
           The waiver still has to be ticked — submitting without it just
           shows what's missing. */}
+      {showHint && (
+        // One tap to agree and pay: still an explicit act, on a button that
+        // says so, with the waiver sentence right above it.
+        <button
+          type="submit"
+          onClick={() => {
+            setConsent(true);
+            trackEvent("unlock_click", window.location.pathname.split("/")[2]);
+          }}
+          className={`mt-2 ${className}`}
+        >
+          J&apos;accepte et je paie
+        </button>
+      )}
       <button
         type="submit"
+        hidden={showHint}
         onClick={(e) => {
           if (!consent) {
             e.preventDefault();

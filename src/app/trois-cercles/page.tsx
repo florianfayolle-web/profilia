@@ -38,6 +38,8 @@ export const metadata: Metadata = {
       "Test gratuit en dix scènes du quotidien : où te situes-tu entre agir, influencer et accepter ?",
     url: `${SITE_URL}/trois-cercles`,
     type: "website",
+    // Setting openGraph here drops the site-wide image unless it is named.
+    images: ["/opengraph-image"],
   },
 };
 
