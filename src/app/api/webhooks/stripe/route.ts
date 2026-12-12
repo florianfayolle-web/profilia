@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import { duoKey } from "@/lib/duo";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Three sites share one Stripe account, so this endpoint receives events for
@@ -45,7 +46,43 @@ export async function POST(request: Request) {
       if (session.mode === "payment" && session.payment_status === "paid") {
         const testId = session.metadata?.test_id;
         const attemptId = session.metadata?.attempt_id;
-        if (userId && testId) {
+        const { duo_a: duoA, duo_b: duoB } = session.metadata ?? {};
+        if (duoA && duoB) {
+          // Report for two: kept on the inviter's attempt, neither single
+          // report is unlocked.
+          const { data: row, error: readError } = await supabase
+            .from("attempts")
+            .select("result")
+            .eq("id", duoA)
+            .maybeSingle();
+          if (readError && !isForeignEventError(readError)) {
+            console.error("duo read failed", readError);
+            return NextResponse.json({ error: "db" }, { status: 500 });
+          }
+          if (row) {
+            const previous = (row.result ?? {}) as { _duo?: Record<string, unknown> };
+            const pairKey = duoKey(duoB);
+            const { error } = await supabase
+              .from("attempts")
+              .update({
+                result: {
+                  ...previous,
+                  _duo: {
+                    ...previous._duo,
+                    [pairKey]: previous._duo?.[pairKey] ?? {
+                      cents: session.amount_total ?? 0,
+                      at: new Date(event.created * 1000).toISOString(),
+                    },
+                  },
+                },
+              })
+              .eq("id", duoA);
+            if (error) {
+              console.error("duo unlock failed", error);
+              return NextResponse.json({ error: "db" }, { status: 500 });
+            }
+          }
+        } else if (userId && testId) {
           const { error } = await supabase.from("purchases").upsert(
             {
               user_id: userId,

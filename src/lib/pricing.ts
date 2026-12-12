@@ -11,3 +11,6 @@ export const GUEST_UNLOCK_PRICE_CENTS = 199;
 // cost the standard per-test price (the second one is then 1 EUR).
 export const PACK_PRICE_CENTS = 299;
 export const PACK_BASE_PRICE_CENTS = 199;
+
+// « Six façons » report for two people, one payment.
+export const DUO_PRICE_CENTS = 499;

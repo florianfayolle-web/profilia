@@ -410,6 +410,10 @@ export default async function TestDetailPage(
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm text-muted">
+            Et à deux ? Depuis ton résultat, invite une autre personne : vous comparez vos deux bases, et le
+            rapport à deux (4,99 €) explique ce qui vous fait vous braquer et comment vous parler.
+          </p>
         </div>
       )}
 

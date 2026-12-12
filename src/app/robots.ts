@@ -11,6 +11,7 @@ const DISALLOW = [
   "/reset-password",
   "/blog/preview/",
   "/groupe/",
+  "/duo/",
   "/tests/*/run",
   "/tests/*/result/*",
 ];

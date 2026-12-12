@@ -12,6 +12,9 @@ import { SavePendingReport, ClearPendingReport } from "@/components/pending-repo
 import { SavePaidReport } from "@/components/paid-report";
 import { OrientationGate } from "./orientation-gate";
 import { PcmExtract } from "./pcm-extract";
+import { DuoJoin, DuoShare } from "@/components/duo";
+import { duoToken } from "@/lib/duo";
+import { DUO_PRICE_CENTS } from "@/lib/pricing";
 import { UpsellSection, NEXT_TEST_HOOKS, type NextTest } from "./upsell-section";
 import { TeaserResult, type TeaserData } from "./teaser-result";
 import type { scoreBipolarPairs } from "@/lib/assessments/scoring";
@@ -371,6 +374,8 @@ export default async function ResultPage(
         </div>
       )}
 
+      {test?.format === "pcm_likert" && !viewingAsAdmin && <DuoJoin attemptId={attemptId} />}
+
       <div className="print-report-header">
         <div className="mx-auto flex h-full max-w-2xl items-center justify-between px-6">
           <span className="flex items-center gap-2 text-base font-semibold tracking-tight text-primary">
@@ -573,6 +578,19 @@ export default async function ResultPage(
       )}
 
       {slug === "orientation" && test && !isLocked && !viewingAsAdmin && <OrientationNext />}
+
+      {test?.format === "pcm_likert" && !viewingAsAdmin && (
+        <div className="mt-6 rounded-2xl border border-card-border bg-card p-6 text-center print:hidden">
+          <p className="text-base font-semibold">Et avec quelqu&apos;un que tu connais ?</p>
+          <p className="mt-2 text-sm text-foreground/80">
+            Envoie ce lien à ton couple, un ami ou un collègue. Après son test, vous voyez vos deux bases et ce qui vous
+            rapproche. Le rapport à deux complet est à {formatPrice(DUO_PRICE_CENTS, "eur")}.
+          </p>
+          <div className="mt-4">
+            <DuoShare path={`/duo/${duoToken(attemptId)}`} label="Inviter quelqu'un" text="Fais ce test, on compare nos façons de fonctionner :" />
+          </div>
+        </div>
+      )}
 
       {canShareResult && test && (
         <ShareResultCard attemptId={attemptId} testSlug={slug} testTitle={test.title} />

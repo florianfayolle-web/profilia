@@ -177,6 +177,17 @@ export default async function AdminStatsPage() {
       saleById.set(a.id, { test_id: a.test_id, amount_cents: a.paid.cents, created_at: a.paid.at });
     }
   }
+  const { data: duos } = await admin
+    .from("attempts")
+    .select("id, test_id, guest_email, duo:result->_duo")
+    .not("result->_duo", "is", null)
+    .limit(1000);
+  for (const a of (duos ?? []) as unknown as { id: string; test_id: string; guest_email: string | null; duo: Record<string, { cents: number; at: string }> }[]) {
+    if (isTestEmail(a.guest_email)) continue;
+    for (const [pair, sale] of Object.entries(a.duo)) {
+      saleById.set(`${a.id}:${pair}`, { test_id: a.test_id, amount_cents: sale.cents, created_at: sale.at });
+    }
+  }
   const unitSales = [...saleById.values()];
   const allSales = [...(paidPurchases ?? []), ...unitSales];
 

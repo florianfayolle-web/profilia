@@ -14,11 +14,14 @@ export function ConsentCheckoutButton({
   label,
   className,
   note,
+  track,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   label: string;
   className: string;
   note?: string;
+  // Name in the unlock_click event; defaults to the test slug from the URL.
+  track?: string;
 }) {
   const [consent, setConsent] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -58,7 +61,7 @@ export function ConsentCheckoutButton({
           type="submit"
           onClick={() => {
             setConsent(true);
-            trackEvent("unlock_click", window.location.pathname.split("/")[2]);
+            trackEvent("unlock_click", track ?? window.location.pathname.split("/")[2]);
           }}
           className={`mt-2 ${className}`}
         >
@@ -74,7 +77,7 @@ export function ConsentCheckoutButton({
             setShowHint(true);
             trackEvent("unlock_blocked_consent");
           } else {
-            trackEvent("unlock_click", window.location.pathname.split("/")[2]);
+            trackEvent("unlock_click", track ?? window.location.pathname.split("/")[2]);
           }
         }}
         aria-disabled={!consent}

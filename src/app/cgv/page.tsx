@@ -73,6 +73,12 @@ export default function CGVPage() {
               prix unitaire de 1,99 €, pour les utilisateurs connectés.
             </li>
             <li>
+              Rapport à deux (« Six façons ») : 4,99 € TTC, payé une seule
+              fois par l&apos;une des deux personnes, sans compte. La
+              comparaison est accessible aux deux par son adresse. Elle ne
+              débloque pas le rapport individuel de chacun.
+            </li>
+            <li>
               Abonnement illimité : 9,99 € TTC par mois, sans engagement de
               durée, donnant accès à tous les tests du site, y compris les
               nouveaux tests ajoutés pendant la durée de l&apos;abonnement.
