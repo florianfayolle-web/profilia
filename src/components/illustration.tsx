@@ -173,8 +173,8 @@ export function Illustration({
   const id = useId().replace(/:/g, "");
   const h = hash(seed);
   const a = 60 + (h % 120);
-  const b = 40 + ((h >> 3) % 140);
-  const c = 20 + ((h >> 6) % 80);
+  const b = 40 + ((h >>> 3) % 140);
+  const c = 20 + ((h >>> 6) % 80);
 
   return (
     <svg
@@ -197,7 +197,7 @@ export function Illustration({
       <rect width="640" height="320" fill={`url(#dots-${id})`} />
       <circle cx={70 + (h % 90)} cy={40 + (h % 60)} r={a} fill="var(--accent)" fillOpacity={0.14} />
       <circle cx={560 - (h % 70)} cy={280 - (h % 50)} r={b} fill="var(--primary)" fillOpacity={0.12} />
-      <circle cx={520 - ((h >> 4) % 200)} cy={60 + ((h >> 5) % 40)} r={c} fill="var(--accent)" fillOpacity={0.12} />
+      <circle cx={520 - ((h >>> 4) % 200)} cy={60 + ((h >>> 5) % 40)} r={c} fill="var(--accent)" fillOpacity={0.12} />
       <MotifShape motif={motif} />
     </svg>
   );
