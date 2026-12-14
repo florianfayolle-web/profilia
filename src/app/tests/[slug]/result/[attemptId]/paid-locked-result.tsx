@@ -6,6 +6,8 @@ import { createGuestPaidUnlockSession, createTestCheckoutSession } from "@/app/a
 import { formatPrice } from "@/lib/types";
 import Link from "next/link";
 import { PackOffer } from "@/components/pack-offer";
+import { ReportPreview } from "@/components/report-preview";
+import { StickyUnlockBar } from "@/components/sticky-unlock-bar";
 import { PaidReportNotice } from "@/components/paid-report";
 
 // A single safe, real fact pulled from the visitor's own result — a
@@ -131,6 +133,9 @@ export function PaidLockedResult({
       </div>
         </>
       )}
+
+      <ReportPreview title={testTitle.split(/ [—:(]/)[0]} />
+      <StickyUnlockBar price={formatPrice(priceCents, currency)} slug={testSlug} />
 
       <div id="debloquer" className="mt-6 scroll-mt-20 rounded-2xl border border-primary/30 bg-card p-6">
         {guest && <PaidReportNotice slug={testSlug} warnSecondPayment className="mb-4" />}

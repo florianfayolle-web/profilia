@@ -131,7 +131,7 @@ export async function createGuestPaidUnlockSession(
   const admin = createAdminClient();
   const { data: attempt } = await admin
     .from("attempts")
-    .select("id, unlocked, test_id")
+    .select("id, unlocked, test_id, guest_email")
     .eq("id", attemptId)
     .is("user_id", null)
     .maybeSingle();
@@ -156,6 +156,8 @@ export async function createGuestPaidUnlockSession(
     mode: "payment",
     branding_settings: CHECKOUT_BRANDING,
     custom_text: CHECKOUT_SUBMIT_TEXT,
+    // Already typed once on our side: don't ask for it again.
+    customer_email: attempt.guest_email?.includes("@") ? attempt.guest_email : undefined,
     line_items: [
       {
         price_data: {

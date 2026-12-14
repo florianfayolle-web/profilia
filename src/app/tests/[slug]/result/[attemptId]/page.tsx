@@ -20,6 +20,7 @@ import { TeaserResult, type TeaserData } from "./teaser-result";
 import type { scoreBipolarPairs } from "@/lib/assessments/scoring";
 import { getTestThemeStyle } from "@/lib/test-theme";
 import { DownloadPdfButton } from "@/components/download-pdf-button";
+import { CheckoutCancelled } from "@/components/checkout-cancelled";
 import { ReportCover, ReportFrame } from "@/components/report-cover";
 import { PaidLockedResult, type PartialTeaser } from "./paid-locked-result";
 import { getTestAccess } from "@/lib/access";
@@ -375,6 +376,10 @@ export default async function ResultPage(
       )}
 
       {test?.format === "pcm_likert" && !viewingAsAdmin && <DuoJoin attemptId={attemptId} />}
+
+      {isLocked && (searchParams.unlock === "cancelled" || searchParams.checkout === "cancelled") && (
+        <CheckoutCancelled slug={slug} />
+      )}
 
       {!isLocked && (
         <ReportCover language={test?.language} title={shortTitle || "Rapport de personnalité"} name={candidateName.includes("@") ? null : candidateName || null} />
