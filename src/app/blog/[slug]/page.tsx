@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { ARTICLE_CATEGORY_LABELS, type ArticleRow } from "@/lib/article-types";
+import type { ArticleRow } from "@/lib/article-types";
+import { formatArticleDate, themeOf, THEMES } from "@/lib/article-themes";
 import { clipDescription, clipTitle } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { GUIDES } from "@/lib/guides";
@@ -118,11 +119,18 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
       </Link>
 
       <p className="mt-4 text-xs font-medium tracking-wide text-primary uppercase">
-        {ARTICLE_CATEGORY_LABELS[article.category] ?? article.category}
+        <Link href={`/blog#${themeOf(article)}`} className="hover:underline">
+          {THEMES.find((t) => t.key === themeOf(article))!.label}
+        </Link>
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">
         {article.title}
       </h1>
+      {article.published_at && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Publié le <time dateTime={article.published_at}>{formatArticleDate(article.published_at)}</time>
+        </p>
+      )}
       <div className="mt-6 overflow-hidden rounded-2xl border border-card-border">
         <Illustration
           motif={motifForArticle(article.category, article.slug)}
