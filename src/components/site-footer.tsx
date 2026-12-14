@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, TIKTOK_URL } from "@/lib/site";
 import { ProfiliaMark } from "@/components/profilia-mark";
 
 export function SiteFooter() {
@@ -42,6 +42,14 @@ export function SiteFooter() {
               >
                 Créer un compte
               </Link>
+              <a
+                href={TIKTOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2 text-muted hover:text-foreground"
+              >
+                Profilia sur TikTok
+              </a>
             </div>
             <div className="flex flex-col">
               <p className="font-medium text-foreground/80">Informations</p>

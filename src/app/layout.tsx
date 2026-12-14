@@ -5,7 +5,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import PageViewTracker from "@/components/page-view-tracker";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, TIKTOK_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -182,6 +182,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               name: SITE_NAME,
               url: SITE_URL,
               logo: `${SITE_URL}/brand/profilia-mark-512.png`,
+              sameAs: [TIKTOK_URL],
               description:
                 "Tests de personnalité, de QI et de profil cognitif en ligne : DISC, Big Five, orientation RIASEC, repérage TDAH et HPI, conçus par des professionnels du recrutement.",
             }),
