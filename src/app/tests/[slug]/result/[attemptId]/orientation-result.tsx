@@ -73,7 +73,6 @@ export function OrientationResult({
     };
   }, [filteredJobs.length]);
 
-  const shownJobs = filteredJobs.slice(0, visibleCount);
   const topJob = jobs[0];
 
   return (
@@ -286,9 +285,12 @@ export function OrientationResult({
         </div>
         )}
 
-        <div className="mt-4 divide-y divide-card-border">
-          {shownJobs.map((m) => (
-            <div key={m.name} className="flex items-start gap-4 py-4">
+        <div className="mt-4 divide-y divide-card-border print:grid print:grid-cols-2 print:gap-x-8">
+          {filteredJobs.map((m, i) => (
+            <div
+              key={m.name}
+              className={`items-start gap-4 py-4 break-inside-avoid ${i < visibleCount ? "flex" : "hidden print:flex"}`}
+            >
               <div className="w-14 shrink-0 text-right text-lg font-semibold text-primary">
                 {m.score}
                 <span className="text-xs font-medium text-muted-foreground">%</span>
@@ -325,7 +327,7 @@ export function OrientationResult({
           <button
             type="button"
             onClick={() => setVisibleCount((n) => n + 15)}
-            className="mt-4 rounded-full border border-card-border px-4 py-2 text-sm font-medium hover:border-primary/40"
+            className="mt-4 rounded-full border border-card-border px-4 py-2 text-sm font-medium hover:border-primary/40 print:hidden"
           >
             Voir {Math.min(15, filteredJobs.length - visibleCount)} métiers de plus
           </button>

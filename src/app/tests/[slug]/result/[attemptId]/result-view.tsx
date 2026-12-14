@@ -142,7 +142,7 @@ function ChartsBlock({
       <div className="flex justify-center">
         <RadarChart data={data} />
       </div>
-      <div className="mt-8">
+      <div className="mt-8 print:hidden">
         <p className="mb-3 text-center text-xs font-medium text-muted-foreground">
           Le même profil, lu de gauche à droite
         </p>
@@ -568,7 +568,7 @@ export function ResultView({
           <h2 className="mt-1 text-2xl font-semibold" style={{ color: PCM_COLORS[r.baseKey] }}>
             {r.baseType.name}
           </h2>
-          <p className="mt-2 text-sm italic text-muted">« {r.baseType.citation} »</p>
+          <p className="mt-2 text-sm italic text-muted">{r.baseType.citation}</p>
           <p className="mt-3 text-sm text-muted">{r.baseType.perception}</p>
           <div className="mt-4 space-y-3 text-sm">
             <p>
@@ -620,7 +620,7 @@ export function ResultView({
             </p>
             <p>
               <span className="font-medium">Ce que tu peux demander : </span>
-              <span className="text-muted">{r.phaseInfo.demande}</span>
+              <span className="text-muted">{r.phaseInfo.demande.replace(/^Ce que tu peux demander : /, "")}</span>
             </p>
           </div>
         </div>
@@ -1011,7 +1011,7 @@ export function ResultView({
           </p>
           <a
             href="/tests/tdah/run"
-            className="mt-5 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground shadow-sm shadow-primary/25 transition hover:opacity-90"
+            className="mt-5 inline-block print:hidden rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground shadow-sm shadow-primary/25 transition hover:opacity-90"
           >
             Refaire le questionnaire
           </a>

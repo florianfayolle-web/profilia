@@ -14,7 +14,7 @@ import { useId } from "react";
 export type ChartPoint = { label: string; value: number };
 
 const MAX_CHARS_PER_LINE = 13;
-const MAX_LINES = 3;
+const MAX_LINES = 4;
 const LINE_HEIGHT = 12;
 
 // Red -> amber -> green, interpolated linearly per channel. Used on marks
@@ -79,7 +79,7 @@ export function RadarChart({
   // Extra margin beyond the plot circle so wrapped, multi-line labels have
   // room on every side without being clipped by the viewBox.
   const hMargin = 84;
-  const vMargin = 40;
+  const vMargin = 50;
   const width = size + hMargin * 2;
   const height = size + vMargin * 2;
   const centerX = width / 2;
@@ -254,6 +254,7 @@ export function ProfileLineChart({
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width="100%"
+        className="print:!min-w-0"
         style={{ minWidth: width }}
         role="img"
         aria-label="Profil complet par dimension (linéaire)"

@@ -20,6 +20,7 @@ import { TeaserResult, type TeaserData } from "./teaser-result";
 import type { scoreBipolarPairs } from "@/lib/assessments/scoring";
 import { getTestThemeStyle } from "@/lib/test-theme";
 import { DownloadPdfButton } from "@/components/download-pdf-button";
+import { ReportCover, ReportFrame } from "@/components/report-cover";
 import { PaidLockedResult, type PartialTeaser } from "./paid-locked-result";
 import { getTestAccess } from "@/lib/access";
 import { isAdmin } from "@/lib/admin";
@@ -28,7 +29,6 @@ import { GroupCard } from "@/components/group-card";
 import { ShareResultCard } from "@/components/share-result-card";
 import { SITE_NAME } from "@/lib/site";
 import { AnimalIllustration } from "@/components/animal-illustration";
-import { ProfiliaMark } from "@/components/profilia-mark";
 import type {
   scoreDisc,
   scorePcm,
@@ -376,38 +376,9 @@ export default async function ResultPage(
 
       {test?.format === "pcm_likert" && !viewingAsAdmin && <DuoJoin attemptId={attemptId} />}
 
-      <div className="print-report-header">
-        <div className="mx-auto flex h-full max-w-2xl items-center justify-between px-6">
-          <span className="flex items-center gap-2 text-base font-semibold tracking-tight text-primary">
-            <ProfiliaMark size={18} className="shrink-0" />
-            {SITE_NAME}
-          </span>
-          <span className="text-right text-[11px] leading-tight text-muted-foreground">
-            <span className="block font-medium text-foreground">
-              {test?.title ?? "Rapport de personnalité"}
-            </span>
-            <span className="block">
-              {candidateName ? `${candidateName} · ` : ""}
-              {new Date().toLocaleDateString("fr-FR", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              })}
-            </span>
-          </span>
-        </div>
-      </div>
-
-      <div className="print-report-footer">
-        <div className="mx-auto flex h-full max-w-2xl items-center justify-between px-6 text-[10px] text-muted-foreground">
-          <span>
-            {SITE_NAME}, Rapport confidentiel, à usage strictement personnel.
-          </span>
-          <span>
-            Page <span className="print-page-number" />
-          </span>
-        </div>
-      </div>
+      {!isLocked && (
+        <ReportCover language={test?.language} title={shortTitle || "Rapport de personnalité"} name={candidateName.includes("@") ? null : candidateName || null} />
+      )}
 
       {!isLocked && isPaidGuestReport && (
         <div className="mb-6 rounded-xl border border-primary/30 bg-card p-4 text-sm print:hidden">
@@ -424,10 +395,11 @@ export default async function ResultPage(
 
       {!isLocked && (
         <div className="mb-6 flex justify-end print:hidden">
-          <DownloadPdfButton />
+          <DownloadPdfButton title={`Profilia - ${shortTitle}`} />
         </div>
       )}
 
+      <ReportFrame title={shortTitle}>
       <div className="text-center">
         <p className="text-sm font-medium text-foreground/70">
           {test?.title ?? "Ton résultat"}
@@ -606,6 +578,8 @@ export default async function ResultPage(
           />
         </div>
       )}
+
+      </ReportFrame>
 
       <div className="mt-10 flex justify-center gap-4 print:hidden">
         <Link

@@ -157,11 +157,12 @@ export function DiscWheel8Profiles({
             rx={19}
             fill={c.bg}
           />
+          {/* One text node, so the initial never drifts away from its word. */}
           <text x={c.anchor === "start" ? 20 : -138} y={6} fontSize="19" fontWeight="800" fill={c.fg}>
             {c.letter}
-          </text>
-          <text x={c.anchor === "start" ? 42 : -116} y={6} fontSize="17" fontWeight="600" fill="#3b4657">
-            {c.label.slice(1)}
+            <tspan fontSize="17" fontWeight="600" fill="#3b4657">
+              {c.label.slice(1)}
+            </tspan>
           </text>
         </g>
       ))}

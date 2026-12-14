@@ -28,7 +28,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Screen only: a printed report is always light, whatever the device theme. */
+@custom-variant dark (@media screen and (prefers-color-scheme: dark));
+
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --background: #060a14;
     --foreground: #eef2f9;
@@ -121,64 +124,126 @@ body {
   background-size: 28px 1px;
 }
 
+.report-cover,
+.report-frame > thead {
+  display: none;
+}
+
+/* On screen the report frame is not a table at all. */
+.report-frame,
+.report-frame > tbody,
+.report-frame > tbody > tr,
+.report-frame > tbody > tr > td {
+  display: block;
+  width: 100%;
+}
+
+/* The PDF is the printed result page (see DownloadPdfButton). */
 @media print {
-  header, footer {
+  @page {
+    size: A4;
+    margin: 15mm 14mm;
+  }
+
+  html {
+    font-size: 12.5px;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* Flex parents make Chrome and Safari paginate badly. */
+  body,
+  main {
+    display: block !important;
+  }
+
+  body > header,
+  body > footer {
     display: none !important;
   }
 
   * {
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
+    box-shadow: none !important;
+    animation: none !important;
   }
 
-  @page {
-    margin: 26mm 14mm 20mm 14mm;
-    /* Chrome/Chromium print engines number pages via this counter; other
-       engines simply ignore it, which just means no page number appears. */
-    counter-increment: page;
+  .sky-gradient {
+    background: none !important;
+    overflow: visible;
+    max-width: none !important;
+    padding: 0 !important;
   }
 
-  /* Repeats on every printed page (Chrome/Chromium): a letterhead-style
-     band using the test's own theme color, instead of a plain title. */
-  .print-report-header {
-    display: block !important;
-    position: fixed;
-    top: -20mm;
-    left: 0;
-    right: 0;
-    height: 16mm;
-    border-bottom: 3px solid var(--primary);
-    padding-bottom: 6px;
+  .sky-gradient::before {
+    display: none;
   }
 
-  .print-report-footer {
-    display: block !important;
-    position: fixed;
-    bottom: -16mm;
-    left: 0;
-    right: 0;
-    height: 12mm;
-    border-top: 1px solid var(--card-border);
-    padding-top: 6px;
+  .report-cover {
+    display: flex;
+    flex-direction: column;
+    height: 250mm;
+    break-after: page;
   }
 
-  .print-page-number::after {
-    content: counter(page);
+  .report-frame {
+    display: table;
+    border-collapse: collapse;
   }
 
-  /* Cards shouldn't be sliced across a page break — every result card in
-     this codebase happens to share this class pair, so this one rule
-     covers the reliability card, dimension cards, the DISC wheel, etc. */
-  [class*="rounded-xl"][class*="border"] {
+  .report-frame > thead {
+    display: table-header-group;
+  }
+
+  .report-frame > tbody {
+    display: table-row-group;
+  }
+
+  .report-frame > thead > tr,
+  .report-frame > tbody > tr {
+    display: table-row;
+  }
+
+  .report-frame > thead > tr > td,
+  .report-frame > tbody > tr > td {
+    display: table-cell;
+    padding: 0;
+  }
+
+  /* Large charts would fill a whole page on their own. */
+  .report-frame > tbody svg {
+    max-height: 105mm;
+  }
+
+  /* A score must not be cut from its bar across two pages. */
+  .report-frame [class*="space-y"] > div,
+  .report-frame [class*="grid"] > div {
     break-inside: avoid;
   }
 
-  h1, h2, h3 {
+  /* A closed "see more" line is useless on paper. */
+  details {
+    display: none;
+  }
+
+  /* Cards shouldn't be sliced across a page break. */
+  [class*="rounded-xl"][class*="border"],
+  [class*="rounded-2xl"][class*="border"] {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
     break-after: avoid;
   }
-}
 
-.print-report-header,
-.print-report-footer {
-  display: none;
+  p {
+    orphans: 3;
+    widows: 3;
+  }
 }
