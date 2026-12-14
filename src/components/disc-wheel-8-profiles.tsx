@@ -60,10 +60,14 @@ function labelRotation(centerDeg: number) {
 export function DiscWheel8Profiles({
   className = "",
   highlight,
+  point,
 }: {
   className?: string;
   highlight?: string;
+  // The person's own position: angle on the wheel, and how marked (0..1).
+  point?: { deg: number; strength: number };
 }) {
+  const dot = point && polar(R_HOLE + 26 + point.strength * (R_OUTER - R_HOLE - 52), point.deg);
   return (
     <svg viewBox="-50 -50 740 740" className={className} role="img" aria-label="Roue DISC des 8 profils">
       <circle cx={CX} cy={CY} r={R_OUTER + 2} fill="none" stroke="#ffffff" strokeWidth="2" />
@@ -112,6 +116,13 @@ export function DiscWheel8Profiles({
             />
           );
         })}
+
+      {dot && (
+        <g>
+          <circle cx={dot.x} cy={dot.y} r="20" fill="#ffffff" stroke="#0f172a" strokeWidth="6" />
+          <circle cx={dot.x} cy={dot.y} r="7" fill="#0f172a" />
+        </g>
+      )}
 
       <circle cx={CX} cy={CY} r={R_HOLE - 2} fill="var(--card, #ffffff)" />
       {highlight && (

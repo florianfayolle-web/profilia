@@ -25,6 +25,7 @@ import {
 } from "@/components/dimension-charts";
 import { DISC_COLORS, DiscWheel } from "@/components/disc-wheel";
 import { DiscWheel8Profiles } from "@/components/disc-wheel-8-profiles";
+import { discPosition } from "@/lib/disc-position";
 import { DISC_ARCHETYPE_INFO } from "@/lib/assessments/disc-archetypes";
 import { BalanceScale } from "@/components/balance-scale";
 import type { PcmKey } from "@/lib/assessments/types";
@@ -427,36 +428,40 @@ export function ResultView({
     const scores = Object.fromEntries(
       r.dimensionResults.map((d) => [d.code, d.scorePercent])
     ) as { D: number; I: number; S: number; C: number };
+    const wheel = discPosition(scores, r.archetype);
     return (
       <div className="text-left">
         <div className="text-center">
           <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
             Ton profil sur la roue des 8 profils DISC
           </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight">{r.archetype}</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight">{wheel.archetype}</h1>
         </div>
         <div className="mx-auto mt-6 max-w-md">
-          <DiscWheel8Profiles className="w-full" highlight={r.archetype} />
+          <DiscWheel8Profiles className="w-full" highlight={wheel.archetype} point={wheel} />
+          <p className="mt-2 text-center text-xs text-muted">
+            Le point noir te situe : plus il est près du bord, plus ton style est marqué.
+          </p>
         </div>
-        {DISC_ARCHETYPE_INFO[r.archetype] && (
+        {DISC_ARCHETYPE_INFO[wheel.archetype] && (
           <div className="mt-6 rounded-xl border border-card-border bg-card p-6">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {DISC_ARCHETYPE_INFO[r.archetype].styles}
+              {DISC_ARCHETYPE_INFO[wheel.archetype].styles}
             </p>
-            <p className="mt-2">{DISC_ARCHETYPE_INFO[r.archetype].summary}</p>
+            <p className="mt-2">{DISC_ARCHETYPE_INFO[wheel.archetype].summary}</p>
             <p className="mt-4 text-sm">
               <span className="font-medium">Tes points forts : </span>
               <span className="text-muted">
-                {DISC_ARCHETYPE_INFO[r.archetype].strengths.join(" · ")}
+                {DISC_ARCHETYPE_INFO[wheel.archetype].strengths.join(" · ")}
               </span>
             </p>
             <p className="mt-2 text-sm">
               <span className="font-medium">Point de vigilance : </span>
-              <span className="text-muted">{DISC_ARCHETYPE_INFO[r.archetype].watch}</span>
+              <span className="text-muted">{DISC_ARCHETYPE_INFO[wheel.archetype].watch}</span>
             </p>
             <p className="mt-2 text-sm">
               <span className="font-medium">Pour progresser : </span>
-              <span className="text-muted">{DISC_ARCHETYPE_INFO[r.archetype].tip}</span>
+              <span className="text-muted">{DISC_ARCHETYPE_INFO[wheel.archetype].tip}</span>
             </p>
           </div>
         )}
