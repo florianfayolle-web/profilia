@@ -2,6 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CATEGORIES } from "@/lib/test-category";
 import { CategoryIcon } from "@/components/category-icon";
+import { createPublicClient } from "@/lib/supabase/public";
+import { GUIDES } from "@/lib/guides";
+import type { Test } from "@/lib/types";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Tous les tests",
@@ -10,7 +15,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tests" },
 };
 
-export default function TestsPage() {
+export default async function TestsPage() {
+  const { data: tests } = await createPublicClient()
+    .from("tests")
+    .select("slug, title")
+    .eq("is_active", true)
+    .order("title")
+    .returns<Pick<Test, "slug" | "title">[]>();
+
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">Tous les tests</h1>
@@ -82,6 +94,44 @@ export default function TestsPage() {
           </Link>
         ))}
       </div>
+
+      <section className="mt-16 border-t border-card-border/60 pt-10">
+        <h2 className="text-xl font-semibold tracking-tight">La liste complète des tests</h2>
+        <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+          {(tests ?? []).map((test) => (
+            <li key={test.slug}>
+              <Link href={`/tests/${test.slug}`} className="text-primary hover:underline">
+                {test.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <h2 className="mt-12 text-xl font-semibold tracking-tight">Quel test choisir ?</h2>
+        <div className="mt-4 space-y-3 text-muted">
+          <p>
+            Pour mieux te connaître, commence par le test de personnalité express ou par « Six façons
+            d&apos;habiter sa vie ». Pour choisir un métier ou préparer une reconversion, la Boussole
+            croise tes intérêts, tes valeurs et ce que tu sais faire.
+          </p>
+          <p>
+            Avant une sélection, choisis le format que tu vas rencontrer : jugement situationnel,
+            choix forcé ou échelle de type Big Five. Les tests de QI, TDAH et HPI donnent un repère,
+            jamais un diagnostic.
+          </p>
+        </div>
+
+        <h2 className="mt-12 text-xl font-semibold tracking-tight">Les guides de préparation</h2>
+        <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+          {GUIDES.map((guide) => (
+            <li key={guide.slug}>
+              <Link href={`/guides/${guide.slug}`} className="text-primary hover:underline">
+                {guide.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GUIDES, getGuideBySlug } from "@/lib/guides";
-import { clipDescription, clipTitle } from "@/lib/seo";
+import { clipDescription, pageTitle } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { Illustration, motifForTest } from "@/components/illustration";
 import { EmotionFace } from "@/components/emotion-face";
@@ -22,7 +22,7 @@ export async function generateMetadata(
   if (!guide) return {};
 
   return {
-    title: clipTitle(guide.title, 62),
+    title: pageTitle(guide.title),
     description: clipDescription(guide.metaDescription),
     alternates: { canonical: `/guides/${guide.slug}` },
     openGraph: {
@@ -210,6 +210,21 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
           </div>
         </div>
       )}
+
+      <nav className="mt-12" aria-label="Autres guides">
+        <p className="text-sm font-medium text-foreground/80">Autres guides</p>
+        <div className="mt-3 flex flex-col gap-2">
+          {/* The next four in the list, wrapping around, so every guide gets links. */}
+          {[1, 2, 3, 4].map((step) => {
+            const other = GUIDES[(GUIDES.indexOf(guide) + step) % GUIDES.length];
+            return (
+              <Link key={other.slug} href={`/guides/${other.slug}`} className="text-sm text-primary hover:underline">
+                {other.title} →
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       <div className="mt-12 rounded-xl border border-card-border bg-card p-6 text-center">
         <p className="font-medium">Prêt à essayer ?</p>

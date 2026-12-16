@@ -38,7 +38,7 @@ function SignupForm() {
         </p>
 
         <div className="mt-6">
-          <GoogleAuthButton next={next || undefined} />
+          <GoogleAuthButton next={next || "/tests/pcm"} />
         </div>
 
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">

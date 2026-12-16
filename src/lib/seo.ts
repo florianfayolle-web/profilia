@@ -25,6 +25,13 @@ export function clipTitle(title: string, max = 52): string {
   return cut;
 }
 
+// The same, as a page <title>: when " | Profilia" would push it past what
+// Google shows, the brand is dropped rather than the end of the title.
+export function pageTitle(title: string): string | { absolute: string } {
+  const t = clipTitle(title, 62);
+  return t.length <= 52 ? t : { absolute: t };
+}
+
 export function clipDescription(text: string, max = 155): string {
   const t = text.trim().split(/\n\s*\n/)[0].replace(/\s+/g, " ");
   if (t.length <= max) return t;

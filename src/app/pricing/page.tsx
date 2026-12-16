@@ -10,6 +10,26 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
+const FAQ = [
+  {
+    question: "Faut-il un compte pour acheter un rapport ?",
+    answer:
+      "Non. Tu peux passer un test et payer son rapport sans compte. Avec un compte, tes résultats sont conservés et tu les retrouves à tout moment.",
+  },
+  {
+    question: "Les questions sont-elles payantes ?",
+    answer: "Non. Tu réponds à toutes les questions gratuitement, seul le rapport complet se paie, à la fin.",
+  },
+  {
+    question: "Le paiement à l'unité est-il un abonnement ?",
+    answer: "Non. Tu paies une seule fois et l'accès au rapport reste ouvert à vie.",
+  },
+  {
+    question: "Comment arrêter l'abonnement ?",
+    answer: "Depuis la page Mon compte, avec le bouton Gérer, à tout moment.",
+  },
+];
+
 export default function PricingPage() {
   return (
     <div className="sky-gradient">
@@ -74,6 +94,24 @@ export default function PricingPage() {
             </div>
           </div>
         </div>
+
+        <section className="mt-16 text-left">
+          <h2 className="text-xl font-semibold tracking-tight">Questions sur les tarifs</h2>
+          <div className="mt-5 space-y-5">
+            {FAQ.map((item) => (
+              <div key={item.question}>
+                <h3 className="font-medium">{item.question}</h3>
+                <p className="mt-1 text-sm text-muted">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-sm text-muted">
+            Pas encore choisi ?{" "}
+            <Link href="/tests" className="font-medium text-primary hover:underline">
+              Voir tous les tests
+            </Link>
+          </p>
+        </section>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { ArticleRow } from "@/lib/article-types";
 import { formatArticleDate, themeOf, THEMES } from "@/lib/article-themes";
-import { clipDescription, clipTitle } from "@/lib/seo";
+import { clipDescription, pageTitle } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { GUIDES } from "@/lib/guides";
 import { Illustration, motifForArticle } from "@/components/illustration";
@@ -31,7 +31,7 @@ export async function generateMetadata(
   if (!article) return {};
 
   return {
-    title: clipTitle(article.title, 62),
+    title: pageTitle(article.title),
     description: clipDescription(article.meta_description),
     alternates: { canonical: `/blog/${article.slug}` },
     openGraph: {

@@ -9,7 +9,7 @@ import { formatPrice, type Test } from "@/lib/types";
 import { createTestCheckoutSession } from "@/app/actions/checkout";
 import { ConsentCheckoutButton } from "@/components/consent-checkout-button";
 import { PaymentPendingNotice } from "@/components/payment-pending";
-import { clipDescription, clipTitle } from "@/lib/seo";
+import { clipDescription, clipTitle, pageTitle } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { getTestThemeStyle } from "@/lib/test-theme";
 import { GUIDES } from "@/lib/guides";
@@ -150,7 +150,7 @@ export async function generateMetadata(
   const seoTitle = SEO_TITLES[test.slug] ?? clipTitle(test.title);
 
   return {
-    title: seoTitle,
+    title: pageTitle(seoTitle),
     description: SEO_DESCRIPTIONS[test.slug] ?? clipDescription(test.description),
     alternates: { canonical: `/tests/${test.slug}` },
     openGraph: {
