@@ -7,7 +7,7 @@ import type { Test } from "@/lib/types";
 // for AI assistants and answer engines (llmstxt.org).
 //
 // Until 2026-12-18 this was a hand-written file in public/ that listed 8 of
-// the 25 test pages and none of the 26 guides, so an assistant asked about a
+// the 25 test pages and none of the 25 guides, so an assistant asked about a
 // test of the site (TD-12, SOSIE 2, HPI...) had no line to match it with.
 // The tests are now read from the database and the guides from lib/guides.ts
 // (the same sources as the sitemap): a new test or guide appears by itself.
