@@ -789,56 +789,6 @@ GUIDES.push({
 });
 
 GUIDES.push({
-  slug: "test-process-communication",
-  testSlug: "pcm",
-  title: "Test Process Com (PCM) en ligne : les 6 profils et comment lire ton résultat",
-  metaDescription:
-    "Comprendre le modèle de la Process Communication (Taibi Kahler), les 6 profils de personnalité (Empathique, Travaillomane, Persévérant, Rêveur, Rebelle, Promoteur), et comment lire ton résultat base/phase.",
-  intro:
-    "La Process Communication (PCM) est un modèle de personnalité né dans les années 1970, très utilisé en management, formation commerciale et développement personnel pour comprendre comment chacun communique et réagit sous stress. Voici comment fonctionne notre test inspiré de ce modèle et comment interpréter ton profil.",
-  sections: [
-    {
-      heading: "Le modèle : 6 profils, une base et une phase",
-      body: [
-        "La Process Communication distingue six styles de personnalité, Empathique, Travaillomane, Persévérant, Rêveur, Rebelle, Promoteur, chacun avec sa façon de percevoir le monde, ses talents naturels et ses signaux de stress spécifiques. Personne n'appartient à un seul profil : chacun est un mélange des six, structuré comme un immeuble à étages.",
-        "Le modèle distingue la « base » (le profil installé depuis l'enfance, stable toute la vie, celui qui structure ta façon de percevoir le monde) et la « phase » (l'étage où tu vis actuellement, qui peut évoluer au fil des périodes de vie et qui commande tes besoins psychologiques du moment).",
-      ],
-    },
-    {
-      heading: "Comment se déroule notre test",
-      body: [
-        "Le test comprend 72 affirmations réparties en deux parties : la première explore ta base (« depuis toujours »), la seconde ta phase actuelle (« ces douze derniers mois »). Une transition explicite entre les deux parties te rappelle de changer de point de référence pour répondre.",
-        "Toutes les affirmations sont gratuites, sans engagement : seul le rapport complet est payant, à la fin.",
-      ],
-    },
-    {
-      heading: "Lire ton résultat : base, phase et fiabilité",
-      body: [
-        "Ton rapport détaille ton profil de base (perception du monde, talents, ce qui te motive) et ton profil de phase (tes besoins psychologiques actuels, les signaux à surveiller si ce besoin n'est pas nourri, ce que tu peux demander), avec une explication si les deux coïncident ou diffèrent.",
-        "Un indice de fiabilité vérifie la cohérence de tes réponses à partir de plusieurs signaux : l'accord entre affirmations jumelles (même idée, formulation différente), la variété de tes réponses, ton rythme de passation et un éventuel biais d'acquiescement.",
-      ],
-    },
-  ],
-  faq: [
-    {
-      question: "Ce test est-il l'outil officiel de certification PCM ?",
-      answer:
-        "Non. La Process Communication officielle s'évalue avec un inventaire propriétaire, dépouillé par un formateur certifié Kahler Communication. Ce test est une création originale inspirée du modèle théorique, pensée comme une invitation à s'observer, pas comme un inventaire certifié.",
-    },
-    {
-      question: "Quelle différence entre la base et la phase ?",
-      answer:
-        "La base est stable toute la vie et détermine ta façon de percevoir le monde. La phase peut changer au fil des grandes périodes de vie et détermine tes besoins psychologiques du moment, les deux peuvent coïncider ou diverger.",
-    },
-    {
-      question: "Quelle différence avec un test DISC ou MBTI ?",
-      answer:
-        "Le DISC et le MBTI situent ton profil sur des styles comportementaux ou cognitifs relativement stables. La Process Communication ajoute une dimension dynamique (la phase) qui peut évoluer indépendamment de ta base, ce qui en fait un outil plus orienté vers la communication interpersonnelle et la gestion du stress au quotidien.",
-    },
-  ],
-});
-
-GUIDES.push({
   slug: "test-raisonnement-logique",
   testSlug: "logic-8",
   title: "Test de raisonnement logique gratuit : les 8 familles de logique",
@@ -1015,7 +965,7 @@ GUIDES.push({
     {
       heading: "Et après ce test ?",
       body: [
-        "Ce format express donne une première photographie de ta personnalité, mais reste volontairement court. Si tu veux un profil plus approfondi, Profilia propose des tests plus complets sur des angles différents : le modèle DISC, un bilan de personnalité à 360°, ou encore la Process Communication.",
+        "Ce format express donne une première photographie de ta personnalité, mais reste volontairement court. Si tu veux un profil plus approfondi, Profilia propose des tests plus complets sur des angles différents : le modèle DISC ou un bilan de personnalité à 360°.",
       ],
     },
   ],
@@ -1033,7 +983,7 @@ GUIDES.push({
     {
       question: "Quelle différence avec les autres tests de personnalité du site ?",
       answer:
-        "C'est le format le plus court, et l'un des deux tests ouverts sans payer (avec la Boussole, dont le profil et les 5 premiers métiers sont gratuits) : 20 questions contre 30 à 150 pour les autres tests, qui explorent chacun un modèle différent (SOSIE 2, DISC, Process Communication...) avec un rapport plus détaillé.",
+        "C'est le format le plus court, et l'un des deux tests ouverts sans payer (avec la Boussole, dont le profil et les 5 premiers métiers sont gratuits) : 20 questions contre 30 à 150 pour les autres tests, qui explorent chacun un modèle différent (SOSIE 2, DISC...) avec un rapport plus détaillé.",
     },
   ],
 });

@@ -1,3 +1,5 @@
+import { getWithheldArticleSlugs } from "@/lib/withheld-articles";
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .from("tests")
     .select("slug, created_at")
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .returns<Pick<Test, "slug" | "created_at">[]>();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -48,7 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("slug, published_at")
       .eq("status", "published")
       .returns<Pick<ArticleRow, "slug" | "published_at">[]>();
-    articles = data;
+    const withheld = await getWithheldArticleSlugs();
+    articles = (data ?? []).filter((a) => !withheld.has(a.slug));
   } catch (err) {
     console.error("sitemap: articles query failed", err);
   }

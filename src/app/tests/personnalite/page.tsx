@@ -1,3 +1,4 @@
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { type Test } from "@/lib/types";
@@ -47,6 +48,7 @@ export default async function PersonnaliteTestsPage() {
     .from("tests")
     .select("*")
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .order("created_at", { ascending: false })
     .returns<Test[]>();
 

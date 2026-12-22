@@ -1,3 +1,5 @@
+import { getWithheldArticleSlugs } from "@/lib/withheld-articles";
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import Link from "next/link";
 import Image from "next/image";
 import { RadarChart } from "@/components/dimension-charts";
@@ -34,7 +36,7 @@ const SAMPLE_PROFILE = [
   { label: "Adaptabilité", value: 0.61 },
 ];
 
-const FLAGSHIP_TEST_SLUGS = ["pcm", "disc", "qi", "orientation", "tdah", "hpi"];
+const FLAGSHIP_TEST_SLUGS = ["disc", "qi", "orientation", "tdah", "hpi"];
 
 const FAQ = [
   {
@@ -74,9 +76,10 @@ export default async function Home() {
       .select("slug, title, category, meta_description")
       .eq("status", "published")
       .order("published_at", { ascending: false })
-      .limit(3)
+      .limit(120)
       .returns<Pick<ArticleRow, "slug" | "title" | "category" | "meta_description">[]>();
-    latest = data ?? [];
+    const withheld = await getWithheldArticleSlugs();
+    latest = (data ?? []).filter((a) => !withheld.has(a.slug)).slice(0, 3);
   } catch {
     latest = [];
   }
@@ -91,6 +94,7 @@ export default async function Home() {
       .select("*")
       .in("slug", FLAGSHIP_TEST_SLUGS)
       .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
       .returns<Test[]>();
     const bySlug = new Map((data ?? []).map((t) => [t.slug, t]));
     flagshipTests = FLAGSHIP_TEST_SLUGS.map((slug) => bySlug.get(slug)).filter(

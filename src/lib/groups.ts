@@ -7,7 +7,6 @@ export const GROUP_TEST_SLUGS = new Set([
   "disc",
   "big-five-express",
   "personnalite-50",
-  "pcm",
   "animal-totem",
   "type-cognitif-16",
   "bp360",

@@ -1,3 +1,5 @@
+import { getWithheldArticleSlugs } from "@/lib/withheld-articles";
+import { WITHDRAWN_SLUGS_FILTER, mentionsWithdrawn } from "@/lib/withdrawn";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -20,7 +22,7 @@ async function getPublishedArticle(slug: string) {
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle<ArticleRow>();
-  return data;
+  return data && mentionsWithdrawn({ ...data, related_slugs: [] }) ? null : data;
 }
 
 export async function generateMetadata(
@@ -57,6 +59,7 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
     .select("slug, title, price_cents")
     .in("slug", article.related_slugs)
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .returns<Pick<Test, "slug" | "title" | "price_cents">[]>();
 
   const orderedRelatedTests = article.related_slugs
@@ -73,13 +76,15 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
 
   // Each article links to the next three of its category (wrapping round), so
   // every one of them gets links from its neighbours and none is a dead end.
-  const { data: siblings } = await createAdminClient()
+  const { data: allSiblings } = await createAdminClient()
     .from("articles")
     .select("slug, title")
     .eq("status", "published")
     .eq("category", article.category)
     .order("published_at")
     .returns<Pick<ArticleRow, "slug" | "title">[]>();
+  const withheld = await getWithheldArticleSlugs();
+  const siblings = allSiblings?.filter((a) => !withheld.has(a.slug));
   const here = siblings?.findIndex((a) => a.slug === article.slug) ?? -1;
   const readNext =
     here < 0 ? [] : [1, 2, 3].map((n) => siblings![(here + n) % siblings!.length]).filter((a, i, all) => a.slug !== article.slug && all.indexOf(a) === i);

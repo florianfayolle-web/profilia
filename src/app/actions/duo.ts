@@ -1,5 +1,6 @@
 "use server";
 
+import { isWithdrawnTest } from "@/lib/withdrawn";
 import { redirect } from "next/navigation";
 import { duoKey, duoToken, getPcmAttempt, readDuoToken } from "@/lib/duo";
 import { DUO_PRICE_CENTS } from "@/lib/pricing";
@@ -7,6 +8,7 @@ import { stripe } from "@/lib/stripe";
 
 // The invited person finished the test: give them the address of the pair.
 export async function joinDuo(inviteToken: string, attemptId: string) {
+  if (isWithdrawnTest("pcm")) return null;
   const inviterId = readDuoToken(inviteToken);
   if (!inviterId || inviterId === attemptId) return null;
   const [a, b] = await Promise.all([getPcmAttempt(inviterId), getPcmAttempt(attemptId)]);
@@ -15,10 +17,11 @@ export async function joinDuo(inviteToken: string, attemptId: string) {
 }
 
 export async function createDuoCheckoutSession(tokenA: string, tokenB: string) {
+  if (isWithdrawnTest("pcm")) redirect("/tests");
   const [idA, idB] = [readDuoToken(tokenA), readDuoToken(tokenB)];
   const [a, b] = idA && idB && idA !== idB ? await Promise.all([getPcmAttempt(idA), getPcmAttempt(idB)]) : [null, null];
   const path = `/duo/${tokenA}/${tokenB}`;
-  if (!a || !b) redirect("/tests/pcm");
+  if (!a || !b) redirect("/tests");
   if (a.result._duo?.[duoKey(b.id)]) redirect(path);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;

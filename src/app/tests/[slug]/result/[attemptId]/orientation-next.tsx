@@ -1,17 +1,12 @@
 import Link from "next/link";
 
 // Right under a Boussole result: she/he knows which jobs fit, the open
-// question is how they work. Two paid tests that answer it, with the price.
+// question is how they work. A paid test that answers it, with the price.
 const CARDS = [
   {
     slug: "salarie-entrepreneur",
     title: "Salarié ou entrepreneur ?",
     hook: "Ces métiers, plutôt en poste ou à ton compte ? Un test d'auto-positionnement pour trancher.",
-  },
-  {
-    slug: "pcm",
-    title: "Six façons d'habiter sa vie",
-    hook: "Ta base de personnalité et ce qui te motive vraiment : la clé pour choisir un métier qui tient dans la durée.",
   },
 ];
 
@@ -22,9 +17,9 @@ export function OrientationNext() {
         Tu sais quels métiers te correspondent. Reste à savoir comment tu fonctionnes.
       </p>
       <p className="mt-1 text-sm text-muted">
-        Deux rapports qui complètent ta Boussole, sans abonnement, à lire en PDF.
+        Un rapport qui complète ta Boussole, sans abonnement, à lire en PDF.
       </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3">
         {CARDS.map((c) => (
           <Link
             key={c.slug}

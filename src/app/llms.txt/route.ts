@@ -1,3 +1,4 @@
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GUIDES } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
@@ -20,7 +21,6 @@ const FALLBACK_TESTS: Pick<Test, "slug" | "title">[] = [
   { slug: "tdah", title: "Repérage TDAH adulte" },
   { slug: "big-five-express", title: "Test de personnalité express (Big Five)" },
   { slug: "orientation", title: "Test d'orientation (RIASEC) : profil et 5 premiers métiers gratuits" },
-  { slug: "pcm", title: "Six façons d'habiter sa vie (inspiré de la Process Communication)" },
 ];
 
 /** One line of plain text: no line break, no markdown bracket, cut at a word. */
@@ -38,6 +38,7 @@ async function activeTests(): Promise<Pick<Test, "slug" | "title" | "description
       .from("tests")
       .select("slug, title, description, created_at")
       .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
       .order("created_at", { ascending: true })
       .returns<Pick<Test, "slug" | "title" | "description">[]>();
     return error || !data || data.length === 0 ? null : data;

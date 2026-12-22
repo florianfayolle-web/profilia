@@ -80,9 +80,7 @@ export async function signup(
     };
   }
 
-  // Straight to the most taken test: an account that lands on a list of
-  // categories often never starts one.
-  redirect(safeNextPath(formData.get("next"), "/tests/pcm"));
+  redirect(safeNextPath(formData.get("next"), "/tests"));
 }
 
 function signupErrorMessage(error: { code?: string; message: string }): string {

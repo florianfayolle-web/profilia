@@ -49,7 +49,7 @@ export function DuoStart({ token }: { token: string }) {
           localStorage.setItem(STORE, token);
         } catch {}
         trackEvent("duo_start");
-        router.push("/tests/pcm/run");
+        router.push("/tests");
       }}
     >
       Faire le test (gratuit, environ 9 minutes)

@@ -1,3 +1,4 @@
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -19,6 +20,7 @@ export default async function RunTestPage(
     .select("*")
     .eq("slug", slug)
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .maybeSingle<Test>();
 
   if (!test) {

@@ -1,3 +1,4 @@
+import { isWithdrawnTest } from "@/lib/withdrawn";
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,7 +28,7 @@ export async function loadShareableAttempt(attemptId: string) {
     .select("id, slug, format, title, price_cents, included_in_subscription")
     .eq("id", attempt.test_id)
     .single();
-  if (!test || !GROUP_TEST_SLUGS.has(test.slug)) {
+  if (!test || isWithdrawnTest(test.slug) || !GROUP_TEST_SLUGS.has(test.slug)) {
     return { error: "Ce test ne peut pas être comparé en groupe." } as const;
   }
 

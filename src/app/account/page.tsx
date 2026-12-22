@@ -1,3 +1,4 @@
+import { isWithdrawnTest } from "@/lib/withdrawn";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -55,7 +56,8 @@ export default async function AccountPage(props: PageProps<"/account">) {
         .select("id, completed_at, tests(title, slug)")
         .eq("user_id", user.id)
         .order("completed_at", { ascending: false })
-        .returns<AttemptWithTest[]>(),
+        .returns<AttemptWithTest[]>()
+        .then((r) => ({ ...r, data: r.data?.filter((a) => !isWithdrawnTest(a.tests.slug)) ?? null })),
       supabase
         .from("profiles")
         .select("first_name, last_name, gender, birth_date")
@@ -84,14 +86,15 @@ export default async function AccountPage(props: PageProps<"/account">) {
       const [{ data: gs }, { data: members }] = await Promise.all([
         admin
           .from("comparison_groups")
-          .select("id, code, name, tests(title)")
+          .select("id, code, name, tests(title, slug)")
           .in("id", ids)
-          .returns<{ id: string; code: string; name: string | null; tests: { title: string } | null }[]>(),
+          .returns<{ id: string; code: string; name: string | null; tests: { title: string; slug: string } | null }[]>(),
         admin.from("comparison_members").select("group_id").in("group_id", ids),
       ]);
       const counts = new Map<string, number>();
       for (const m of members ?? []) counts.set(m.group_id, (counts.get(m.group_id) ?? 0) + 1);
       for (const g of gs ?? []) {
+        if (isWithdrawnTest(g.tests?.slug)) continue;
         groups.push({ code: g.code, name: g.name, testTitle: g.tests?.title ?? "", count: counts.get(g.id) ?? 0 });
       }
     }
@@ -197,7 +200,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
                   key={purchase.id}
                   className="flex items-center justify-between rounded-lg border border-card-border bg-card p-4 text-sm"
                 >
-                  <span>{purchase.tests.title}</span>
+                  <span>{isWithdrawnTest(purchase.tests.slug) ? "Rapport retiré du site" : purchase.tests.title}</span>
                   <span className="text-muted-foreground">
                     {formatPrice(
                       purchase.tests.price_cents,

@@ -1,3 +1,4 @@
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CATEGORIES } from "@/lib/test-category";
@@ -20,6 +21,7 @@ export default async function TestsPage() {
     .from("tests")
     .select("slug, title")
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .order("title")
     .returns<Pick<Test, "slug" | "title">[]>();
 
@@ -110,8 +112,7 @@ export default async function TestsPage() {
         <h2 className="mt-12 text-xl font-semibold tracking-tight">Quel test choisir ?</h2>
         <div className="mt-4 space-y-3 text-muted">
           <p>
-            Pour mieux te connaître, commence par le test de personnalité express ou par « Six façons
-            d&apos;habiter sa vie ». Pour choisir un métier ou préparer une reconversion, la Boussole
+            Pour mieux te connaître, commence par le test de personnalité express. Pour choisir un métier ou préparer une reconversion, la Boussole
             croise tes intérêts, tes valeurs et ce que tu sais faire.
           </p>
           <p>

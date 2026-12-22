@@ -1,3 +1,4 @@
+import { getWithheldArticleSlugs } from "@/lib/withheld-articles";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -58,12 +59,14 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
   // Reverse of the blog→guide cross-link: surface any published article
   // that references this guide's test, so the two content types keep
   // pointing traffic (and crawl paths) at each other both ways.
-  const { data: relatedArticles } = await createAdminClient()
+  const { data: allRelatedArticles } = await createAdminClient()
     .from("articles")
     .select("slug, title")
     .eq("status", "published")
     .contains("related_slugs", [guide.testSlug])
     .returns<Pick<ArticleRow, "slug" | "title">[]>();
+  const withheld = await getWithheldArticleSlugs();
+  const relatedArticles = allRelatedArticles?.filter((a) => !withheld.has(a.slug));
 
   const faqJsonLd = {
     "@context": "https://schema.org",

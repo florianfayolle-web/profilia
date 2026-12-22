@@ -1,3 +1,4 @@
+import { getWithheldArticleSlugs } from "@/lib/withheld-articles";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,12 +24,14 @@ function ArticleDate({ at }: { at: string | null }) {
 
 export default async function BlogIndexPage() {
   const supabase = createAdminClient();
-  const { data: articles } = await supabase
+  const { data: allArticles } = await supabase
     .from("articles")
     .select("slug, category, title, meta_description, published_at")
     .eq("status", "published")
     .order("published_at", { ascending: false })
     .returns<Pick<ArticleRow, "slug" | "category" | "title" | "meta_description" | "published_at">[]>();
+  const withheld = await getWithheldArticleSlugs();
+  const articles = allArticles?.filter((a) => !withheld.has(a.slug));
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">

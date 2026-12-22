@@ -1,5 +1,6 @@
 "use server";
 
+import { isWithdrawnTest } from "@/lib/withdrawn";
 import {
   GUEST_UNLOCK_PRICE_CENTS,
   PACK_BASE_PRICE_CENTS,
@@ -78,7 +79,7 @@ export async function createTestCheckoutSession(
     .eq("slug", testSlug)
     .single();
 
-  if (!test) {
+  if (!test || isWithdrawnTest(test.slug)) {
     throw new Error("Test introuvable.");
   }
 
@@ -146,7 +147,7 @@ export async function createGuestPaidUnlockSession(
     .eq("id", attempt.test_id)
     .single();
 
-  if (!test || test.slug !== testSlug || !test.price_cents || test.price_cents <= 0) {
+  if (!test || isWithdrawnTest(test.slug) || test.slug !== testSlug || !test.price_cents || test.price_cents <= 0) {
     throw new Error("Test introuvable ou non payant.");
   }
 
@@ -287,11 +288,11 @@ export async function createUnlockCheckoutSession(
 
   const { data: unlockTest } = await admin
     .from("tests")
-    .select("title, currency, price_cents")
+    .select("slug, title, currency, price_cents")
     .eq("id", attempt.test_id)
     .single();
 
-  if (!unlockTest || unlockTest.price_cents !== 0) {
+  if (!unlockTest || isWithdrawnTest(unlockTest.slug) || unlockTest.price_cents !== 0) {
     redirect(`/tests/${testSlug}/result/${attemptId}`);
   }
 
@@ -347,7 +348,7 @@ export async function createPackCheckoutSession(
     .in("slug", [testSlug, secondSlug]);
   const first = tests?.find((t) => t.slug === testSlug);
   const second = tests?.find((t) => t.slug === secondSlug);
-  if (!first || !second || !first.is_active || !second.is_active) throw new Error("Test introuvable.");
+  if (!first || !second || isWithdrawnTest(first.slug) || isWithdrawnTest(second.slug) || !first.is_active || !second.is_active) throw new Error("Test introuvable.");
   if (
     first.price_cents !== PACK_BASE_PRICE_CENTS ||
     second.price_cents !== PACK_BASE_PRICE_CENTS ||

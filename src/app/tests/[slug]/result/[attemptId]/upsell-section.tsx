@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const BENEFITS = [
-  "Des tests bien plus poussés : DISC, bilan de personnalité à 360°, Process Communication, SOSIE 2...",
+  "Des tests bien plus poussés : DISC, bilan de personnalité à 360°, SOSIE 2...",
   "Un rapport détaillé par dimension, avec tes points forts et tes axes de progression",
   "Un indice de fiabilité qui vérifie la cohérence de tes réponses",
   "Ton résultat téléchargeable en PDF, sauvegardé dans ton compte",
@@ -17,7 +17,6 @@ export type NextTest = { slug: string; title: string; priceCents: number; hook: 
 export const NEXT_TEST_HOOKS: Record<string, string> = {
   orientation: "Quels métiers te correspondent ? Ton profil et tes 5 premiers métiers offerts.",
   disc: "Ton style de communication et de travail, sur la roue des 8 profils.",
-  pcm: "Ta base de personnalité, et la phase que tu traverses en ce moment.",
   "animal-totem": "Quel animal es-tu ? Court, fun, parfait à faire à plusieurs.",
   "type-cognitif-16": "Ton type parmi 16 profils cognitifs (façon MBTI).",
   bp360: "Le bilan le plus complet : 15 dimensions et un profil dominant.",

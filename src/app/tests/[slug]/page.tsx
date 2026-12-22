@@ -1,3 +1,5 @@
+import { getWithheldArticleSlugs } from "@/lib/withheld-articles";
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -24,6 +26,7 @@ const getTestBySlug = cache(async (slug: string) => {
     .select("*")
     .eq("slug", slug)
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .maybeSingle<Test>();
   return data;
 });
@@ -34,6 +37,7 @@ const getActiveTests = cache(async () => {
     .from("tests")
     .select("slug, title")
     .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER)
     .returns<Pick<Test, "slug" | "title">[]>();
   return data ?? [];
 });
@@ -45,7 +49,6 @@ const SEO_TITLES: Record<string, string> = {
   hpi: "Test HPI gratuit : suis-je haut potentiel ?",
   "big-five-express": "Test de personnalité gratuit (Big Five) en 5 min",
   orientation: "Test d'orientation gratuit : quel métier pour toi ?",
-  pcm: "Test Process Com gratuit en ligne (PCM) : ton profil",
   "td12-fr": "Test TD-12 en ligne : 110 situations, questions gratuites",
   "type-cognitif-16": "Test des 16 personnalités (type MBTI) gratuit",
   "personnalite-50": "Test « Qui suis-je ? » : 50 paires, 5 dimensions",
@@ -74,23 +77,6 @@ const SLUG_FAQ: Record<string, { question: string; answer: string }[]> = {
       question: "Ce test convient-il à une reconversion ?",
       answer:
         "Oui. Le résultat se lit de deux façons : lycée ou post-bac, ou reconversion professionnelle, avec des conseils, des formations courtes et un classement des métiers adaptés à ta situation.",
-    },
-  ],
-  pcm: [
-    {
-      question: "Est-ce le test Process Communication officiel ?",
-      answer:
-        "Non. « Six façons d'habiter sa vie » est un test original inspiré du modèle de Taibi Kahler, sans affiliation ni reproduction du questionnaire officiel. Le modèle officiel s'évalue avec un questionnaire validé, dépouillé par un professionnel certifié.",
-    },
-    {
-      question: "Quels sont les 6 profils ?",
-      answer:
-        "Empathique, Travaillomane, Persévérant, Rêveur, Rebelle et Promoteur. Chacun a sa façon de percevoir le monde, ses talents, ses besoins et ses réactions sous stress. Tout le monde porte les six, dans un ordre différent.",
-    },
-    {
-      question: "Quelle différence entre la base et la phase ?",
-      answer:
-        "La base est ta façon durable de percevoir le monde. La phase est le registre dans lequel tu vis en ce moment : elle indique tes besoins actuels et ce qui te met sous stress. Les deux peuvent être identiques ou différentes.",
     },
   ],
   "td12-fr": [
@@ -125,14 +111,12 @@ const SLUG_FAQ: Record<string, { question: string; answer: string }[]> = {
 };
 
 const SEO_DESCRIPTIONS: Record<string, string> = {
-  pcm: "Test PCM en ligne inspiré de la Process Com : 72 questions gratuites, ta base de personnalité offerte parmi 6 profils. Sans compte, résultat immédiat.",
   "td12-fr": "Entraîne-toi au TD-12 en ligne : 110 mises en situation « Profil Pilote », questions gratuites, rapport détaillé à 1,99 €. Outil non officiel.",
 };
 
 // Shown next to the start button: knowing the length up front, and that a
 // pause is possible, is what gets a long questionnaire finished.
 const LENGTH_NOTE: Record<string, string> = {
-  pcm: "72 questions, environ 9 minutes.",
   orientation: "88 propositions, environ 10 minutes.",
   "td12-fr": "110 situations, compte 25 à 30 minutes.",
   qi: "60 questions en version adulte (40 pour les enfants), jusqu'à 45 minutes.",
@@ -239,13 +223,15 @@ export default async function TestDetailPage(
     : [];
 
   // Articles are not readable with the public key.
-  const { data: articles } = await createAdminClient()
+  const { data: allArticles } = await createAdminClient()
     .from("articles")
     .select("slug, title")
     .eq("status", "published")
     .contains("related_slugs", [test.slug])
     .order("published_at", { ascending: false })
-    .limit(4);
+    .limit(120);
+  const withheld = await getWithheldArticleSlugs();
+  const articles = allArticles?.filter((a) => !withheld.has(a.slug)).slice(0, 4);
 
   return (
     <div
@@ -386,36 +372,6 @@ export default async function TestDetailPage(
           </>
         )}
       </div>
-
-      {test.slug === "pcm" && (
-        <div className="mt-12">
-          <h2 className="text-xl font-semibold tracking-tight">
-            Test Process Com (PCM) en ligne : les 6 profils
-          </h2>
-          <p className="mt-3 text-sm text-muted">
-            La Process Com décrit six façons de percevoir le monde. Nous les avons tous les six en nous, dans
-            un ordre propre à chacun : le premier est la base. Le test te la révèle gratuitement.
-          </p>
-          <ul className="mt-4 space-y-3 text-sm">
-            {[
-              ["Empathique", "perçoit par les émotions : l'ambiance, le lien, l'attention aux autres."],
-              ["Travaillomane", "perçoit par la pensée : les faits, l'organisation, le travail bien structuré."],
-              ["Persévérant", "perçoit par les opinions : les convictions, l'engagement, la loyauté."],
-              ["Rêveur", "perçoit par l'imagination : le calme, le recul, la réflexion intérieure."],
-              ["Rebelle", "perçoit par les réactions : le jeu, l'humour, la spontanéité."],
-              ["Promoteur", "perçoit par l'action : le défi, l'initiative, le goût du risque."],
-            ].map(([name, text]) => (
-              <li key={name}>
-                <span className="font-semibold">{name}</span> <span className="text-muted">{text}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-muted">
-            Et à deux ? Depuis ton résultat, invite une autre personne : vous comparez vos deux bases, et le
-            rapport à deux (4,99 €) explique ce qui vous fait vous braquer et comment vous parler.
-          </p>
-        </div>
-      )}
 
       <div className="mt-12 border-t border-card-border/60 pt-10">
         <h2 className="text-xl font-semibold tracking-tight">Questions fréquentes</h2>

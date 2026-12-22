@@ -147,16 +147,6 @@ export const ENTRIES = [
       "Test de personnalité en 80 groupes de 4 affirmations à choix forcé, basé sur le modèle DISC (Dominant, Influent, Stable, Conforme). Rapport détaillé avec ta roue de positionnement sur les 4 styles, et ton profil sur la roue élargie des 8 profils (Pilote, Entraîneur, Animateur, Pacificateur, Conseiller, Protecteur, Analyste, Planificateur). Conçu par des psychologues spécialisés en recrutement. Modèle largement utilisé en entreprise, sans affiliation à une marque commerciale du DISC.",
   },
   {
-    file: "pcm.json",
-    slug: "pcm",
-    format: "pcm_likert",
-    language: "fr",
-    lookupKey: "test_pcm_onetime",
-    title: "Six façons d'habiter sa vie — test de personnalité inspiré de la Process Communication",
-    description:
-      "Test de personnalité en 72 affirmations pour découvrir lequel des 6 profils (Empathique, Travaillomane, Persévérant, Rêveur, Rebelle, Promoteur) te correspond le plus — ta base durable, et la phase où tu vis en ce moment. Inspiré du modèle de Taibi Kahler (Process Communication), sans affiliation ni reproduction d'un questionnaire officiel.",
-  },
-  {
     file: "logic-8.json",
     slug: "logic-8",
     format: "logic_mcq",

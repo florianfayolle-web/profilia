@@ -1,5 +1,6 @@
 "use server";
 
+import { isWithdrawnTest } from "@/lib/withdrawn";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTestAccess } from "@/lib/access";
@@ -175,7 +176,7 @@ export async function submitAssessmentAttempt(
     .eq("slug", testSlug)
     .single();
 
-  if (!test) {
+  if (!test || isWithdrawnTest(testSlug)) {
     return { error: "Test introuvable." };
   }
 
@@ -337,7 +338,7 @@ export async function submitFreeAttempt(
     .eq("slug", testSlug)
     .single();
 
-  if (!test) {
+  if (!test || isWithdrawnTest(testSlug)) {
     return { error: "Test introuvable." };
   }
   if (test.price_cents !== 0) {

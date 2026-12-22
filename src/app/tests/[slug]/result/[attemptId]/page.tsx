@@ -1,3 +1,4 @@
+import { WITHDRAWN_SLUGS_FILTER } from "@/lib/withdrawn";
 import { formatPrice } from "@/lib/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -314,16 +315,16 @@ export default async function ResultPage(
   // just taken.
   let nextTests: NextTest[] = [];
   if (test?.price_cents === 0 && !isLocked) {
-    // pcm first: it is the paid test that actually sold (2026-11-24).
     const order = (slug === "orientation"
       ? ["disc", "animal-totem", "type-cognitif-16"]
-      : ["pcm", "orientation", "disc", "animal-totem", "type-cognitif-16"]
+      : ["orientation", "disc", "animal-totem", "type-cognitif-16"]
     ).filter((x) => x !== slug);
     const { data: rows } = await createAdminClient()
       .from("tests")
       .select("slug, title, price_cents")
       .in("slug", order)
-      .eq("is_active", true);
+      .eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER);
     nextTests = order
       .map((x) => rows?.find((r) => r.slug === x))
       .filter((r): r is { slug: string; title: string; price_cents: number } => !!r)
@@ -343,7 +344,8 @@ export default async function ResultPage(
   if (isLocked && !isFreeTest && !isGuestAttempt && test?.price_cents === 199 && userData.user && !viewingAsAdmin) {
     const adm = createAdminClient();
     const [{ data: cands }, { data: mine }] = await Promise.all([
-      adm.from("tests").select("id, slug, title").eq("is_active", true).eq("price_cents", 199).neq("slug", slug).eq("language", test.language).order("title"),
+      adm.from("tests").select("id, slug, title").eq("is_active", true)
+    .not("slug", "in", WITHDRAWN_SLUGS_FILTER).eq("price_cents", 199).neq("slug", slug).eq("language", test.language).order("title"),
       adm.from("purchases").select("test_id").eq("user_id", userData.user.id).eq("status", "paid"),
     ]);
     const owned = new Set((mine ?? []).map((m) => m.test_id));

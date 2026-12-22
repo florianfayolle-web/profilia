@@ -16,7 +16,7 @@ const RULES: [ThemeKey, RegExp][] = [
   ["orientation", /orientation|reconversion|riasec|choisir (un |son )?m[eé]tier|[eé]tudiant.*(emploi|alternance)|alternance|jeunes? dipl[oô]m|premier emploi|job d.[eé]t[eé]/i],
   ["travail", /coll[eè]gue|[eé]quipe|manag|leadership|t[eé]l[eé]travail|mobilit[eé]|s[eé]minaire|team|b[eé]n[eé]vol|association/i],
   ["recrutement", /recrut|entretien|candidat|cabinet|chasseur|\brh\b|assessment|embauche|cadres?\b|s[eé]lection/i],
-  ["comprendre", /big.five|\bdisc\b|mbti|\bpcm\b|mod[eè]le|fiab|r[eé]sultat|rapport|score|barnum|astro|horoscope|motivation|traits|aptitude|mesur|stable|questionnaire|d[eé]sirabilit/i],
+  ["comprendre", /big.five|\bdisc\b|mbti|mod[eè]le|fiab|r[eé]sultat|rapport|score|barnum|astro|horoscope|motivation|traits|aptitude|mesur|stable|questionnaire|d[eé]sirabilit/i],
 ];
 
 export function themeOf(article: { title: string; slug: string; category: string }): ThemeKey {

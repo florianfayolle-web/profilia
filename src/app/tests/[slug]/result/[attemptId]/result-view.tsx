@@ -1219,7 +1219,7 @@ export function ResultView({
           </div>
         ))}
       </div>
-      <p className="mt-8 text-center text-sm text-foreground/80">{r.outro}</p>
+      <p className="mt-8 text-center text-sm text-foreground/80">{r.outro.replace(/, Process Communication(?=\.{3})/, "")}</p>
     </div>
   );
 }

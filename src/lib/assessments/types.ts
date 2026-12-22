@@ -179,7 +179,7 @@ export type BipolarPairsDefinition = {
   typeCatalog?: Record<string, BipolarType>;
 };
 
-// --- pcm_likert ("Six façons d'habiter sa vie" — Process Communication) ---
+// --- pcm_likert ("Six façons d'habiter sa vie") ---
 
 export type PcmKey = "emp" | "tra" | "per" | "rev" | "reb" | "pro";
 

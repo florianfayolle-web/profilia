@@ -1,3 +1,4 @@
+import { isWithdrawnTest } from "@/lib/withdrawn";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -35,7 +36,7 @@ export default async function GroupPage(props: PageProps<"/groupe/[code]">) {
       .eq("group_id", group.id)
       .order("consented_at", { ascending: true }),
   ]);
-  if (!test) notFound();
+  if (!test || isWithdrawnTest(test.slug)) notFound();
   const members = (rows ?? []) as Member[];
 
   const url = `${SITE_URL}/groupe/${code}`;

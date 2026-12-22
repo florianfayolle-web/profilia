@@ -1,3 +1,4 @@
+import { isWithdrawnPath } from "@/lib/withdrawn";
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
@@ -18,6 +19,14 @@ const AI_AGENT_UA =
   /chatgpt|gptbot|oai-search|perplexity|claude|anthropic|mistralai|cohere|gemini|duckassist|meta-external|applebot|google-|-user\//i;
 
 export async function proxy(request: NextRequest) {
+  // Withdrawn pages (and any action posted to them): gone, for everyone.
+  if (isWithdrawnPath(request.nextUrl.pathname)) {
+    return new NextResponse(
+      `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Page retirée | Profilia</title></head><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:20vh auto;padding:0 1.5rem;text-align:center"><h1>Cette page n'est plus disponible</h1><p><a href="/tests">Voir les tests</a></p></body></html>`,
+      { status: 410, headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } }
+    );
+  }
+
   // Always refresh the Supabase session first — the homepage redirect below
   // must not skip this (a session on the edge of expiring shouldn't have
   // its refresh delayed by a hop through the redirect).
