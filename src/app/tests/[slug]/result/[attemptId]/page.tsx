@@ -268,11 +268,11 @@ export default async function ResultPage(
   // Admins always see the full, unlocked report — that's the whole point
   // of /admin/results linking here.
   const isGuestAttempt = attempt.user_id === null;
-  // Boussole of a signed-in subscriber: the full list is part of the
-  // subscription, checked live.
+  // A signed-in subscriber gets the full report of the free-to-take tests
+  // too (express test, Boussole), checked live.
   const isOrientation = test?.format === "orientation_riasec";
   let subscriberAccess = false;
-  if (isOrientation && !attempt.unlocked && attempt.user_id && attempt.user_id === userData.user?.id) {
+  if (!attempt.unlocked && attempt.user_id && attempt.user_id === userData.user?.id) {
     const { data: sub } = await supabase
       .from("subscriptions")
       .select("id")
